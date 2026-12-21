@@ -10,11 +10,11 @@ AWSome은 AWS를 공부하는 학습자가 AI 튜터에게 궁금한 점을 질�
 
 ### Language
 
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![TypeScript 6.0.x](https://img.shields.io/badge/TypeScript-6.0.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 
 ### Framework & Libraries
 
-![React](https://img.shields.io/badge/React-087EA4?style=for-the-badge&logo=react&logoColor=white)
+![React 19.3.x](https://img.shields.io/badge/React-19.3.x-087EA4?style=for-the-badge&logo=react&logoColor=white)
 
 ### Build & CI/CD
 
