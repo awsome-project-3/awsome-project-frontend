@@ -1,0 +1,27 @@
+:root {
+  font-family: system-ui, 'Malgun Gothic', sans-serif;
+  color: #17212b;
+  background: #f8fafc;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 8vw, 6rem) 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1.1;
+}
+
+p {
+  margin: 1rem 0 0;
+  color: #475569;
+}
