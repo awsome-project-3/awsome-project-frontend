@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/Button'
-import { MarkdownContent } from '../../components/MarkdownContent'
 import { BlockReportForm } from './BlockReportForm'
+import { TutorAnswer } from './TutorAnswer'
 import styles from './tutor.module.css'
 import { useTutorConversation } from './useTutorConversation'
 
@@ -63,7 +63,7 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
         <span className={styles.badge}>지금 보는 중: {section.task}</span>
       </div>
       <p className={styles.scope}>
-        검색 범위: 현재 단원 {section.chapter_no}. {section.chapter_title} · {section.task} 섹션 + AWS 공식 문서
+        검색 범위: 완료한 단원 + 현재 단원 {section.chapter_no}. {section.chapter_title}. 없으면 AWS 공식 문서
       </p>
 
       <div className={styles.messages} ref={listRef} aria-live="polite">
@@ -81,9 +81,9 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
               key={message.id}
               className={`${styles.bubble} ${styles.assistant} ${message.harness_result === 'BLOCKED' ? styles.blocked : ''}`}
             >
-              <MarkdownContent markdown={message.content} />
+              <TutorAnswer content={message.content} source={message.answer_source} />
               {message.harness_result === 'BLOCKED' && message.harness_event_id && (
-                <BlockReportForm eventId={message.harness_event_id} />
+                <BlockReportForm eventId={message.harness_event_id} reportId={message.block_report_id} />
               )}
             </div>
           ),

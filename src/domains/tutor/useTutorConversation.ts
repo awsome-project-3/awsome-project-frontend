@@ -5,8 +5,6 @@ import { clearConversationId, loadConversationId, saveConversationId } from './t
 import type { SendMessageRequest, TutorMessage } from './types'
 
 export type ChatMessage = TutorMessage & {
-  /** 차단 신고에 쓰는 이벤트 ID. 방금 받은 차단 답변에만 있음 */
-  harness_event_id?: number | null
   pending?: boolean
 }
 

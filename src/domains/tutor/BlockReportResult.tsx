@@ -1,0 +1,52 @@
+import { Button } from '../../components/Button'
+import { TutorAnswer } from './TutorAnswer'
+import styles from './tutor.module.css'
+import type { BlockReport } from './types'
+
+interface BlockReportResultProps {
+  report: BlockReport
+  loading: boolean
+  onRefresh: () => void
+}
+
+/** 신고 접수 상태와 강사 결정. 오탐이면 다시 만든 답변도 표시 */
+export function BlockReportResult({ report, loading, onRefresh }: BlockReportResultProps) {
+  const { decision } = report
+  const refresh = (
+    <Button disabled={loading} onClick={onRefresh}>
+      {loading ? '확인하는 중' : '결과 확인'}
+    </Button>
+  )
+
+  if (!decision) {
+    return (
+      <section className={styles.report} role="status">
+        <strong>신고가 접수됐어요</strong>
+        <p>강사가 검토하고 있어요.</p>
+        {refresh}
+      </section>
+    )
+  }
+  return (
+    <section className={styles.report} role="status">
+      <strong>
+        {decision.decision === 'CONFIRM_FALSE_POSITIVE' ? '오탐으로 확정됐어요' : '차단이 유지됐어요'}
+      </strong>
+      <p>강사 의견: {decision.reason}</p>
+      {decision.answer && (
+        <div className={styles.assistant}>
+          <TutorAnswer content={decision.answer} source={decision.answer_source} />
+        </div>
+      )}
+      {decision.answer_status === 'BLOCKED_AGAIN' && (
+        <p>다시 만든 답변이 다른 규칙에 걸려 보여 드릴 수 없어요.</p>
+      )}
+      {decision.answer_status === 'AFTER_EXAM' && (
+        <>
+          <p>답변은 시험이 끝나면 볼 수 있어요.</p>
+          {refresh}
+        </>
+      )}
+    </section>
+  )
+}
