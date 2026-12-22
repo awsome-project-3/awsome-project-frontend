@@ -40,9 +40,9 @@ export function SiteFooter() {
         <div className={styles.brand}>
           <img src={logo} alt="AWSome" width={88} height={73} />
           <p>
-            AI 튜터와 모의시험으로
+            AI 튜터와 모의시험으로 공부하는
             <br />
-            AWS 자격증을 준비하는 학습 서비스
+            AWS 학습 서비스
           </p>
         </div>
         <nav className={styles.sections} aria-label="서비스 안내">

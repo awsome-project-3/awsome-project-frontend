@@ -4,6 +4,9 @@ import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
+import { SignupPage } from './domains/auth/SignupPage'
+import { LandingPage } from './domains/landing/LandingPage'
+import { DashboardPage } from './domains/study/DashboardPage'
 import { StudyHomePage } from './domains/study/StudyHomePage'
 import { StudySessionPage } from './domains/study/StudySessionPage'
 
@@ -12,7 +15,17 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route
+            path="/home"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <DashboardPage />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/study"
             element={
@@ -45,7 +58,7 @@ export default function App() {
               </RequireAuth>
             }
           />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

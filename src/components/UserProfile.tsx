@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import styles from './UserProfile.module.css'
 
 interface UserProfileProps {
@@ -27,9 +28,9 @@ export function UserProfile({ name, roleLabel, href }: UserProfileProps) {
   )
 
   return href ? (
-    <a className={styles.profile} href={href}>
+    <Link className={styles.profile} to={href}>
       {content}
-    </a>
+    </Link>
   ) : (
     <div className={styles.profile}>{content}</div>
   )

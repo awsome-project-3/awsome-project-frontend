@@ -3,6 +3,7 @@ import { Button } from '../../../components/Button'
 import { SiteLayout } from '../../../components/layout/SiteLayout'
 import { UserProfile } from '../../../components/UserProfile'
 import { useAuth } from '../../auth/authContext'
+import { homePath } from '../../auth/homePath'
 import { useCurrentUser } from '../../auth/useCurrentUser'
 import styles from './AdminLayout.module.css'
 import { AdminSidebar } from './AdminSidebar'
@@ -24,7 +25,7 @@ export function AdminLayout({ activeMenu, children }: AdminLayoutProps) {
       headerEnd={
         <div className={styles.headerEnd}>
           <span className={styles.modeChip}>운영자 모드</span>
-          <UserProfile name={user.nickname} roleLabel="관리자" />
+          <UserProfile name={user.nickname} roleLabel="관리자" href={homePath(user.role)} />
           <Button onClick={() => void logout()}>로그아웃</Button>
         </div>
       }
