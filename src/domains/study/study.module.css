@@ -1,0 +1,511 @@
+/* ───────── 공통 ───────── */
+
+.status {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 48px 24px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  text-align: center;
+}
+
+.muted {
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.errorText {
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+/* Button과 같은 모양의 링크. 공통 Button은 <button>만 지원 */
+.linkPrimary,
+.linkOutline {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-navy);
+  background: var(--color-white);
+  font-size: 13px;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.linkOutline:hover {
+  background: var(--color-surface);
+}
+
+.linkPrimary {
+  border-color: var(--color-apricot);
+  background: var(--color-apricot);
+  font-weight: 700;
+}
+
+.linkPrimary:hover {
+  border-color: var(--color-tangerine);
+  background: var(--color-tangerine);
+}
+
+/* ───────── 학습하기 홈 ───────── */
+
+.homeTitle {
+  margin-bottom: 20px;
+  color: var(--color-navy);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.homeToolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+}
+
+.tab {
+  padding: 4px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-sub);
+  background: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-navy);
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.tabCount {
+  color: var(--color-orange);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switchTrack {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-placeholder);
+  transition: background 0.15s;
+}
+
+.switchTrack::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-white);
+  content: '';
+  transition: transform 0.15s;
+}
+
+.switch input:checked + .switchTrack {
+  background: var(--color-orange);
+}
+
+.switch input:checked + .switchTrack::after {
+  transform: translateX(16px);
+}
+
+.switch input:focus-visible + .switchTrack {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+.courseList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.courseCard {
+  padding: 20px 24px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.courseCardLoading {
+  padding-bottom: 20px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.courseCardMain {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.courseCardTitle {
+  margin-top: 6px;
+  color: var(--color-navy);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.courseCardProgress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.courseCardCount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.courseCardCount strong {
+  color: var(--color-navy);
+  font-size: 15px;
+}
+
+.courseCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.courseCardNext {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.courseCardArrows {
+  color: var(--color-orange);
+  font-weight: 700;
+  letter-spacing: -0.1em;
+}
+
+/* ───────── 학습 진행 화면 ───────── */
+
+.breadcrumb {
+  overflow: hidden;
+  margin-bottom: 16px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumb a {
+  color: inherit;
+}
+
+.breadcrumbSep {
+  margin: 0 6px;
+}
+
+.session {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* 목차와 튜터는 본문을 스크롤해도 화면에 고정 */
+.chapterNav,
+.tutorPlaceholder {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  padding: 20px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.tutorPlaceholder {
+  height: calc(100vh - 48px);
+}
+
+.chapterNavTitle {
+  margin-bottom: 12px;
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chapterList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapterItem {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-text-sub);
+  background: none;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapterMark {
+  flex: none;
+  width: 14px;
+}
+
+.chapterCurrent {
+  border-radius: 10px;
+  background: var(--color-warm-bg);
+}
+
+.chapterCurrent > .chapterItem {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.sectionList {
+  margin: 0;
+  padding: 0 0 6px 26px;
+  list-style: none;
+}
+
+.sectionItem {
+  display: block;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+a.sectionItem:hover {
+  color: var(--color-navy);
+}
+
+.sectionItem.active {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.chapterItem.done,
+.sectionItem.done {
+  color: var(--color-success);
+}
+
+.sectionItem.disabled {
+  color: var(--color-placeholder);
+}
+
+.sectionItem.locked {
+  cursor: not-allowed;
+}
+
+.chapterNavProgress {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+/* 공통 ProgressBar는 너비가 고정이라 목차 너비에 맞춤 */
+.chapterNavProgress > [role='progressbar'] {
+  width: 100%;
+}
+
+.sessionMain {
+  min-width: 0;
+}
+
+.chapterTitle {
+  color: var(--color-navy);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.sectionMeta {
+  margin: 4px 0 16px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.sectionTabs {
+  margin-bottom: 16px;
+}
+
+.sectionCard {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+  scroll-margin-top: 16px;
+}
+
+.sectionTitle {
+  margin-bottom: 12px;
+  color: var(--color-navy);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sectionSubtitle {
+  font-weight: 400;
+}
+
+.objectives {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 14px;
+}
+
+.objectives ul {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.page h3 {
+  margin: 20px 0 8px;
+  color: var(--color-navy);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.pagerButton {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-navy);
+  background: var(--color-white);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pagerButton:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.pagerButton:disabled {
+  color: var(--color-placeholder);
+  cursor: default;
+}
+
+.referenceList {
+  padding-left: 18px;
+  font-size: 14px;
+  list-style: disc;
+  word-break: break-all;
+}
+
+.referenceList a {
+  color: var(--color-info);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* 준비 중이라 비활성이어도 파란 버튼으로 구분. 공통 Button의 :disabled보다 우선 */
+.actions .aiButton,
+.actions .aiButton:disabled {
+  border-color: var(--color-info);
+  color: var(--color-white);
+  background: var(--color-info);
+  font-weight: 700;
+}
+
+.actions .aiButton:disabled {
+  opacity: 0.6;
+}
+
+.actionsHint {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.actions .linkOutline {
+  margin-left: auto;
+}
+
+/* ───────── 좁은 화면: 세로 배치 ───────── */
+
+@media (max-width: 1100px) {
+  .session {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapterNav,
+  .tutorPlaceholder {
+    position: static;
+    max-height: 360px;
+  }
+
+  .tutorPlaceholder {
+    display: none;
+  }
+}
