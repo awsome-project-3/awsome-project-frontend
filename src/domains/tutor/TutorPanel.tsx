@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Button } from '../../components/Button'
 import { BlockReportForm } from './BlockReportForm'
 import { TutorAnswer } from './TutorAnswer'
+import { TutorResizer } from './TutorResizer'
 import styles from './tutor.module.css'
 import { useTutorConversation } from './useTutorConversation'
 
@@ -58,6 +59,7 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
 
   return (
     <aside className={styles.panel} aria-label="AI 튜터">
+      <TutorResizer />
       <div className={styles.head}>
         <h2>AI 튜터</h2>
         <span className={styles.badge}>지금 보는 중: {section.task}</span>
