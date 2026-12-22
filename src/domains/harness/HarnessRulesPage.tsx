@@ -26,7 +26,7 @@ export default function HarnessRulesPage() {
     <section className="harness-rules">
       <header>
         <h1>하네스 규칙</h1>
-        <button type="button" className="rule-primary" onClick={() => setPanel('create')}>
+        <button type="button" className="rule-primary" disabled={!rules} onClick={() => setPanel('create')}>
           규칙 등록
         </button>
       </header>
@@ -90,7 +90,13 @@ export default function HarnessRulesPage() {
         </div>
       )}
 
-      {panel === 'create' && <RuleCreatePanel onClose={close} onSaved={saved} />}
+      {panel === 'create' && rules && (
+        <RuleCreatePanel
+          registeredCodes={rules.map((rule) => rule.rule_code)}
+          onClose={close}
+          onSaved={saved}
+        />
+      )}
       {panel && panel !== 'create' && <RuleEditPanel {...panel} onClose={close} onSaved={saved} />}
     </section>
   )
