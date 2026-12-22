@@ -6,15 +6,14 @@
 | --- | --- |
 | 대상 역할 | 관리자 |
 | 코드 위치 | `src/domains/admin/harness-rules/` |
-| 예정 경로 | `/admin/harness-rules` (라우터 도입 후) |
-| 현재 상태 | 백엔드 API 연동 완료, 라우터 연결 전 |
+| 경로 | `/admin/harness-rules` |
+| 현재 상태 | 백엔드 API 연동, 라우터와 관리자 메뉴 연결 완료 |
 
 ## 화면 구성
 
 - `AdminLayout`(`activeMenu="harness-rules"`)과 공통 `Card`, `DataTable`, `Button`, `Tag` 사용. 색상은 `src/index.css`의 변수만 사용
 - 스위치와 오른쪽 패널은 이 화면에서만 쓰므로 화면 폴더에 배치
-- 라우터 연결 시 `admin/layout/adminMenu.ts`의 `harness-rules`에 `path` 추가 필요. 그 전에는 메뉴가 준비 중으로 표시
-- 관리자가 아니면 백엔드가 403으로 거부하므로 화면에는 오류 메시지만 표시
+- `RequireAuth`로 관리자만 진입 가능. 실제 권한 검사는 백엔드에서 처리
 
 ## 규칙 수정
 
@@ -32,7 +31,3 @@
 
 - 백엔드 API가 없는 항목: 차단 기록, 모델·비용 설정, 규칙 개선 제안, 미리 시험해 보기, 감사 로그
 - 변경 이력의 작업자는 이름 대신 관리자 ID로 표시. 백엔드가 이름을 제공하지 않음
-
-## 남은 작업
-
-- 공통 HTTP 요청 코드(`src/api/`) 병합 후 `admin/harness-rules/api.ts`의 임시 요청 함수 교체
