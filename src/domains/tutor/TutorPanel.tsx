@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
-import BlockedAnswer from './BlockedAnswer'
-import TutorAnswer from './TutorAnswer'
+import { Button } from '../../components/Button'
+import { Tag } from '../../components/Tag'
+import { BlockedAnswer } from './BlockedAnswer'
+import styles from './tutor.module.css'
+import { TutorAnswer } from './TutorAnswer'
 import type { TutorMessage } from './types'
 import { useTutorConversation } from './useTutorConversation'
-import './TutorPanel.css'
 
 interface TutorPanelProps {
   courseId: number
@@ -15,7 +17,7 @@ interface TutorPanelProps {
   examMode?: boolean
 }
 
-export default function TutorPanel(props: TutorPanelProps) {
+export function TutorPanel(props: TutorPanelProps) {
   // 강의가 바뀌면 대화도 새로 시작
   return <Conversation key={props.courseId} {...props} />
 }
@@ -31,38 +33,38 @@ function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: T
   useEffect(() => {
     const box = list.current
     if (!box) return
-    const lastQuestion = [...box.querySelectorAll<HTMLElement>('.tutor-question')].at(-1)
+    const lastQuestion = [...box.querySelectorAll<HTMLElement>('[data-question]')].at(-1)
     const top = error || !lastQuestion ? box.scrollHeight : lastQuestion.offsetTop - box.offsetTop
     box.scrollTo({ top })
   }, [entries, pending, error])
 
   return (
-    <section className="tutor-panel" aria-label="AI 튜터">
+    <section className={styles.panel} aria-label="AI 튜터">
       <header>
         <h2>AI 튜터</h2>
         {examMode ? (
-          <span className="tutor-badge tutor-badge-exam">시험 모드</span>
+          <span className={styles.examBadge}>시험 모드</span>
         ) : (
-          <span className="tutor-badge">지금 보는 곳: {sectionNo}</span>
+          <Tag>지금 보는 곳: {sectionNo}</Tag>
         )}
       </header>
 
-      <div className="tutor-messages" ref={list} aria-live="polite">
+      <div className={styles.messages} ref={list} aria-live="polite">
         {!examMode && (
-          <p className="tutor-range">
+          <p className={styles.range}>
             검색 범위: 완료한 단원 + {sectionNo.split('.')[0]}단원 본문. 없으면 AWS 공식 문서
           </p>
         )}
         {entries.length === 0 && !pending && (
-          <p className="tutor-empty">
+          <p className={styles.empty}>
             {examMode
-              ? '시험 중에는 정답과 풀이를 알려드릴 수 없습니다.'
+              ? '시험 중에는 정답과 풀이를 알려 드릴 수 없어요.'
               : '공부하다 궁금한 점을 물어보세요.'}
           </p>
         )}
         {entries.map((entry) =>
           entry.role === 'USER' ? (
-            <p key={entry.key} className="tutor-question">
+            <p key={entry.key} className={styles.question} data-question>
               {entry.content}
             </p>
           ) : entry.harness_result === 'BLOCKED' ? (
@@ -71,16 +73,16 @@ function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: T
             <TutorAnswer key={entry.key} content={entry.content} source={entry.answer_source} />
           ),
         )}
-        {pending && <p className="tutor-pending">자료를 찾아 답변을 작성하고 있습니다</p>}
+        {pending && <p className={styles.pending}>자료를 찾아 답변을 작성하고 있어요</p>}
         {error && (
-          <p className="tutor-error" role="alert">
+          <p className={styles.error} role="alert">
             {error}
           </p>
         )}
       </div>
 
       <form
-        className="tutor-input"
+        className={styles.input}
         onSubmit={(event) => {
           event.preventDefault()
           send()
@@ -101,9 +103,9 @@ function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: T
             }
           }}
         />
-        <button type="submit" disabled={pending || !question.trim()}>
+        <Button type="submit" variant="primary" disabled={pending || !question.trim()}>
           전송
-        </button>
+        </Button>
       </form>
     </section>
   )

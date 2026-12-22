@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { Button } from '../../components/Button'
+import styles from './tutor.module.css'
 import type { BlockReport, TutorMessage } from './types'
 import { useBlockReport } from './useBlockReport'
 
-export default function BlockedAnswer({ message }: { message: TutorMessage }) {
+export function BlockedAnswer({ message }: { message: TutorMessage }) {
   return (
     <>
-      <div className="tutor-blocked">
-        <strong>답변이 차단되었습니다</strong>
+      <div className={styles.blocked}>
+        <strong>답변이 차단되었어요</strong>
         <p>{message.content}</p>
         {message.rule_code && <small>차단 규칙: {message.rule_code}</small>}
       </div>
@@ -23,15 +25,15 @@ function ReportCard({ eventId, reportId }: { eventId: number; reportId?: number 
   const { report, pending, error, submit, refresh } = useBlockReport(eventId, reportId)
 
   return (
-    <div className="tutor-report">
+    <div className={styles.report}>
       {report ? (
         <ReportStatus report={report} pending={pending} onRefresh={refresh} />
       ) : reportId ? (
-        <p>신고 결과를 불러오는 중입니다.</p>
+        <p>신고 결과를 불러오고 있어요</p>
       ) : (
         <>
           <strong>이 차단이 잘못됐나요?</strong>
-          <p>정상적인 질문이 막혔다고 생각하면 신고하세요. 강사가 차단이 적절했는지 판단합니다.</p>
+          <p>정상적인 질문이 막혔다고 생각하면 신고하세요. 강사가 차단이 적절했는지 판단해요.</p>
           {open ? (
             <form
               onSubmit={(event) => {
@@ -47,22 +49,18 @@ function ReportCard({ eventId, reportId }: { eventId: number; reportId?: number 
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
-              <button type="submit" disabled={pending || !reason.trim()}>
+              <Button type="submit" variant="primary" disabled={pending || !reason.trim()}>
                 {pending ? '신고하는 중' : '신고 보내기'}
-              </button>
-              <button type="button" className="tutor-plain" onClick={() => setOpen(false)}>
-                취소
-              </button>
+              </Button>
+              <Button onClick={() => setOpen(false)}>취소</Button>
             </form>
           ) : (
-            <button type="button" onClick={() => setOpen(true)}>
-              오탐 신고
-            </button>
+            <Button onClick={() => setOpen(true)}>오탐 신고</Button>
           )}
         </>
       )}
       {error && (
-        <p className="tutor-error" role="alert">
+        <p className={styles.error} role="alert">
           {error}
         </p>
       )}
@@ -77,8 +75,8 @@ function ReportStatus(props: { report: BlockReport; pending: boolean; onRefresh:
       <div role="status">
         <strong>
           {decision.decision === 'CONFIRM_FALSE_POSITIVE'
-            ? '오탐으로 확정되었습니다'
-            : '차단이 유지되었습니다'}
+            ? '오탐으로 확정되었어요'
+            : '차단이 유지되었어요'}
         </strong>
         <p>강사 의견: {decision.reason}</p>
       </div>
@@ -86,11 +84,11 @@ function ReportStatus(props: { report: BlockReport; pending: boolean; onRefresh:
   }
   return (
     <div role="status">
-      <strong>신고가 접수되었습니다</strong>
-      <p>강사가 검토하고 있습니다.</p>
-      <button type="button" disabled={props.pending} onClick={props.onRefresh}>
+      <strong>신고가 접수되었어요</strong>
+      <p>강사가 검토하고 있어요.</p>
+      <Button disabled={props.pending} onClick={props.onRefresh}>
         {props.pending ? '확인하는 중' : '결과 확인'}
-      </button>
+      </Button>
     </div>
   )
 }

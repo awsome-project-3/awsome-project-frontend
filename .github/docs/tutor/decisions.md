@@ -8,6 +8,8 @@
 <TutorPanel courseId={1} chapterId={3} sectionId={31} sectionNo="3.1" />
 ```
 
+- 공통 `Button`, `Tag`와 `src/index.css`의 색상 변수만 사용. 패널 전용 스타일은 `tutor.module.css`에 배치
+- 학습자 화면의 상단 바와 푸터는 만들지 않음. 패널을 붙이는 화면에서 `SiteLayout` 사용
 - 부모 요소의 높이를 가득 채우므로 부모에 높이 지정 필요
 - 모의시험 화면에서는 `examMode` 전달. 표시만 바꾸며, 정답 차단은 백엔드가 응시 상태로 판단
 - 질문 API가 단원·섹션 ID를 필수로 받으므로 모의시험 화면도 현재 문제의 단원·섹션 ID 전달 필요
