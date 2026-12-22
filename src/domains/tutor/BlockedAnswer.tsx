@@ -10,20 +10,24 @@ export default function BlockedAnswer({ message }: { message: TutorMessage }) {
         <p>{message.content}</p>
         {message.rule_code && <small>차단 규칙: {message.rule_code}</small>}
       </div>
-      {message.harness_event_id && <ReportCard eventId={message.harness_event_id} />}
+      {message.harness_event_id && (
+        <ReportCard eventId={message.harness_event_id} reportId={message.block_report_id} />
+      )}
     </>
   )
 }
 
-function ReportCard({ eventId }: { eventId: number }) {
+function ReportCard({ eventId, reportId }: { eventId: number; reportId?: number | null }) {
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
-  const { report, pending, error, submit, refresh } = useBlockReport(eventId)
+  const { report, pending, error, submit, refresh } = useBlockReport(eventId, reportId)
 
   return (
     <div className="tutor-report">
       {report ? (
         <ReportStatus report={report} pending={pending} onRefresh={refresh} />
+      ) : reportId ? (
+        <p>신고 결과를 불러오는 중입니다.</p>
       ) : (
         <>
           <strong>이 차단이 잘못됐나요?</strong>

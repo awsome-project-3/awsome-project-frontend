@@ -49,7 +49,9 @@ function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: T
 
       <div className="tutor-messages" ref={list} aria-live="polite">
         {!examMode && (
-          <p className="tutor-range">검색 범위: {sectionNo} 섹션 본문 + AWS 공식 문서</p>
+          <p className="tutor-range">
+            검색 범위: 완료한 단원 + {sectionNo.split('.')[0]}단원 본문. 없으면 AWS 공식 문서
+          </p>
         )}
         {entries.length === 0 && !pending && (
           <p className="tutor-empty">

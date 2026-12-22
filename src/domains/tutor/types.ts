@@ -11,9 +11,11 @@ export interface TutorMessage {
   content: string
   harness_result: 'PASSED' | 'BLOCKED'
   created_at: string
-  // 답변을 받은 직후에만 있음. 대화 기록 조회 응답에는 없음
+  // 차단된 답변에만 있음
   harness_event_id?: number | null
   rule_code?: string | null
+  /** 이미 신고한 차단의 신고 ID */
+  block_report_id?: number | null
 }
 
 export interface QuestionScope {
