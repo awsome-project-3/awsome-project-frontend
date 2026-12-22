@@ -1,4 +1,4 @@
-# AWSome 개발 컨벤션
+# AWSome Frontend 개발 컨벤션
 
 ## 커밋
 
@@ -75,6 +75,7 @@ docs: API 명세서 업데이트
 - 도메인에서만 쓰는 화면·컴포넌트·훅·API 호출·타입은 `src/domains/<도메인>/` 바로 아래에 배치. 예시 `auth/LoginPage.tsx`, `auth/useLogin.ts`, `auth/api.ts`
 - 도메인 폴더는 소문자로 작성하고, 여러 단어는 하이픈(`-`)으로 연결. 예시 `mock-exam/`
 - 도메인 내 파일이 늘어나 탐색이 어려워질 때 관련 파일을 하위 폴더로 분리
+- 헤더와 푸터는 도메인마다 만들지 않고 `src/components/layout/`의 `SiteLayout` 사용. 사용법은 [공통 레이아웃](architecture.md#공통-레이아웃) 참조
 - 여러 도메인에서 재사용하는 UI는 `src/components/`, 공통 HTTP 요청 처리는 `src/api/`에 배치
 
 ### TypeScript 및 API 규칙
