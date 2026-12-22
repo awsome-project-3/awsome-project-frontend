@@ -4,7 +4,7 @@ import type { UserRole } from './types'
 export function homePath(role: UserRole): string {
   switch (role) {
     case 'STUDENT':
-      return '/study'
+      return '/home'
     case 'ADMIN':
       return '/admin/monitoring'
     case 'INSTRUCTOR':
