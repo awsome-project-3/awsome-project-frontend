@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import remarkCjkFriendly from 'remark-cjk-friendly'
 import remarkGfm from 'remark-gfm'
+import type { TutorMessage } from './types'
 
 // remarkCjkFriendly: `**가용 영역(AZ)**으로`처럼 한글 조사가 붙은 굵은 글씨 처리
 const REMARK_PLUGINS = [remarkGfm, remarkCjkFriendly]
@@ -9,7 +10,14 @@ const REMARK_PLUGINS = [remarkGfm, remarkCjkFriendly]
 // 백엔드가 답변 끝에 붙이는 근거 목록의 제목
 const SOURCES_HEADING = '\n\n**참고 자료**\n'
 
-export default function TutorAnswer({ content }: { content: string }) {
+const SOURCE_LABELS = { MATERIAL: '학습 자료에서 찾음', AWS_DOCS: 'AWS 공식 문서에서 찾음' }
+
+interface TutorAnswerProps {
+  content: string
+  source?: TutorMessage['answer_source']
+}
+
+export default function TutorAnswer({ content, source }: TutorAnswerProps) {
   const at = content.lastIndexOf(SOURCES_HEADING)
   const answer = at < 0 ? content : content.slice(0, at)
   const sources = at < 0 ? '' : content.slice(at + SOURCES_HEADING.length)
@@ -21,7 +29,7 @@ export default function TutorAnswer({ content }: { content: string }) {
       </Markdown>
       {sources && (
         <div className="tutor-sources">
-          <p>근거</p>
+          <p>근거{source && ` · ${SOURCE_LABELS[source]}`}</p>
           <Markdown components={{ a: ExternalLink }}>{sources}</Markdown>
         </div>
       )}

@@ -68,7 +68,7 @@ function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: T
           ) : entry.harness_result === 'BLOCKED' ? (
             <BlockedAnswer key={entry.key} message={entry as TutorMessage} />
           ) : (
-            <TutorAnswer key={entry.key} content={entry.content} />
+            <TutorAnswer key={entry.key} content={entry.content} source={entry.answer_source} />
           ),
         )}
         {pending && <p className="tutor-pending">자료를 찾아 답변을 작성하고 있습니다</p>}
