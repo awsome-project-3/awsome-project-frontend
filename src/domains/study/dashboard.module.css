@@ -1,0 +1,170 @@
+.title {
+  margin-bottom: 20px;
+  color: var(--color-navy);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* 학습하기 */
+.study {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  gap: 16px;
+  padding: 24px 28px 28px;
+  border: 1px solid var(--color-peach);
+  border-radius: 16px;
+  background: var(--color-warm-bg);
+}
+
+.studyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.studyHeader h2 {
+  color: var(--color-navy);
+  font-size: 17px;
+}
+
+.studyHeader a {
+  color: var(--color-navy);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.studyHeader a:hover {
+  text-decoration: underline;
+}
+
+/* 내 정보 */
+.profile {
+  display: grid;
+  gap: 2px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.profile strong {
+  color: var(--color-navy);
+  font-size: 18px;
+}
+
+.facts > div,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.facts > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.facts > div:last-child {
+  padding-bottom: 0;
+}
+
+.facts dd,
+.row strong {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+/* 진도 보기 */
+.chapters {
+  display: grid;
+  gap: 18px;
+}
+
+.row {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.chapterTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  overflow: hidden;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.track > div {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-info);
+}
+
+/* 빈 상태 */
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 200px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.study .empty {
+  min-height: 140px;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.study .emptyIcon {
+  background: var(--color-white);
+}
+
+.emptyIcon svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study {
+    grid-column: auto;
+    padding: 20px 16px;
+  }
+}

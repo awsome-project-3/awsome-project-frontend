@@ -1,0 +1,151 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  width: 100%;
+  /* 커진 카드 높이만큼 자리를 미리 확보해 아래 내용이 밀리지 않게 함 */
+  height: 336px;
+  margin-top: 56px;
+}
+
+.card {
+  --blob: var(--color-cream);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 250px;
+  padding: 36px 12px 22px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  color: var(--color-navy);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition:
+    height 0.3s ease,
+    margin 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.card[data-feature='tutor'],
+.card[data-feature='appeal'] {
+  --blob: color-mix(in srgb, var(--color-info) 12%, var(--color-white));
+}
+
+.card[data-feature='progress'] {
+  --blob: color-mix(in srgb, var(--color-success) 11%, var(--color-white));
+}
+
+/* 그림 뒤 색 원. 평소에는 숨김 */
+.card::before {
+  content: '';
+  position: absolute;
+  right: -22%;
+  bottom: -22%;
+  width: 115%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blob);
+  transform: scale(0);
+  transition: transform 0.4s ease;
+}
+
+.title,
+.description,
+.card svg {
+  position: relative;
+}
+
+.title {
+  font-size: 17px;
+  transition: font-size 0.3s ease;
+}
+
+.description {
+  margin-top: 6px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  word-break: keep-all;
+}
+
+.card svg {
+  width: 124px;
+  max-width: 100%;
+  margin-top: auto;
+  overflow: visible;
+  transition: width 0.3s ease;
+}
+
+.card [data-part='move'] {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.4s ease;
+}
+
+.card:focus-visible {
+  outline-offset: 4px;
+}
+
+/* 터치 기기에서는 호버가 눌린 채 남으므로 마우스 환경에만 적용. 키보드 이동에도 같은 반응 */
+@media (hover: hover) {
+  .card:is(:hover, :focus-visible) {
+    z-index: 1;
+    border-color: transparent;
+    background: var(--color-white);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--color-navy) 18%, transparent);
+  }
+
+  .card:is(:hover, :focus-visible)::before {
+    transform: scale(1);
+  }
+
+  .card:is(:hover, :focus-visible) [data-part='move'] {
+    transform: translate(3px, -6px) rotate(6deg) scale(1.06);
+  }
+}
+
+@media (hover: hover) and (min-width: 1101px) {
+  .card:is(:hover, :focus-visible) {
+    height: 336px;
+    margin-inline: -8px;
+  }
+
+  .card:is(:hover, :focus-visible) .title {
+    font-size: 20px;
+  }
+
+  .card:is(:hover, :focus-visible) svg {
+    width: 172px;
+  }
+
+  /* 양옆 카드도 조금 올라옴 */
+  .item:has(> .card:is(:hover, :focus-visible)) + .item > .card,
+  .item:has(+ .item > .card:is(:hover, :focus-visible)) > .card {
+    height: 282px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card *,
+  .card::before {
+    transition: none;
+  }
+}

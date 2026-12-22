@@ -13,7 +13,8 @@ src/
 ├── components/    # 여러 도메인이 함께 쓰는 UI
 │   └── layout/    # 서비스 공통 헤더·푸터·페이지 틀
 └── domains/
-    ├── auth/     # 로그인·인증 화면, 현재 사용자
+    ├── landing/  # 로그인 전 메인 화면
+    ├── auth/     # 로그인·회원가입 화면, 현재 사용자
     ├── study/    # 학습하기 화면
     │   ├── layout/      # 학습자 공통 왼쪽 메뉴·사용자 표시
     │   └── components/  # 학습하기 화면 카드·목차·본문
@@ -91,12 +92,15 @@ flowchart TB
 
 | 경로 | 화면 | 역할 |
 | --- | --- | --- |
+| `/` | 메인. 로그인 전 서비스 소개. 로그인한 상태면 역할별 첫 화면으로 이동 | 모두 |
 | `/login` | 로그인. 로그인 후 역할별 첫 화면으로 이동(`auth/homePath.ts`) | 모두 |
-| `/study` | 학습하기 홈 | `STUDENT` |
+| `/signup` | 회원가입. 수강생·강사만 선택 가능하며 가입 후 자동 로그인 | 모두 |
+| `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면 | `STUDENT` |
+| `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
 
-- 없는 경로는 `/login`으로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동
+- 없는 경로는 `/`로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동
 - 액세스 토큰은 `sessionStorage`에 보관(`src/api/token.ts`). API가 401을 반환하면 토큰을 지우고 로그인 화면으로 이동
 
 ## API 연동

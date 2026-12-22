@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { errorMessage } from '../../api/client'
 import { Button } from '../../components/Button'
-import { SiteLayout } from '../../components/layout/SiteLayout'
 import styles from './auth.module.css'
 import { useAuth } from './authContext'
+import { AuthField } from './AuthField'
+import { AuthPanel } from './AuthPanel'
 import { homePath } from './homePath'
 
 export function LoginPage() {
@@ -20,6 +21,16 @@ export function LoginPage() {
   if (user) {
     const target = from ?? homePath(user.role)
     if (target !== '/login') return <Navigate to={target} replace />
+
+    return (
+      <AuthPanel title="로그인" lead={`${user.nickname}님의 역할에서 쓸 수 있는 화면이 아직 없어요.`}>
+        <div className={styles.form}>
+          <Button className={styles.submit} onClick={() => void logout()}>
+            로그아웃
+          </Button>
+        </div>
+      </AuthPanel>
+    )
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -37,48 +48,40 @@ export function LoginPage() {
   }
 
   return (
-    <SiteLayout>
-      <main className={styles.page}>
-        {user ? (
-          <div className={styles.card}>
-            <h1 className={styles.title}>준비 중인 화면이에요</h1>
-            <p className={styles.notice}>{user.nickname}님의 역할에서 쓸 수 있는 화면이 아직 없어요.</p>
-            <Button onClick={() => void logout()}>로그아웃</Button>
-          </div>
-        ) : (
-          <form className={styles.card} onSubmit={handleSubmit}>
-            <h1 className={styles.title}>로그인</h1>
-            <label className={styles.field}>
-              이메일
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className={styles.field}>
-              비밀번호
-              <input
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            {error && (
-              <p className={styles.error} role="alert">
-                {error}
-              </p>
-            )}
-            <Button type="submit" variant="primary" className={styles.submit} disabled={pending}>
-              {pending ? '로그인하고 있어요' : '로그인'}
-            </Button>
-          </form>
+    <AuthPanel
+      title="로그인"
+      lead={
+        <>
+          회원이 아니신가요? <Link to="/signup">회원가입하기</Link>
+        </>
+      }
+    >
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <AuthField
+          label="이메일"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <AuthField
+          label="비밀번호"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
         )}
-      </main>
-    </SiteLayout>
+        <Button type="submit" variant="primary" className={styles.submit} disabled={pending}>
+          {pending ? '로그인하고 있어요' : '로그인하기'}
+        </Button>
+      </form>
+    </AuthPanel>
   )
 }

@@ -1,61 +1,186 @@
 .page {
   display: grid;
-  place-items: center;
-  padding-block: 64px 96px;
+  justify-items: center;
+  padding-block: 88px 112px;
 }
 
-.card {
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: min(100%, 360px);
-  padding: 32px;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-white);
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
 }
 
-.title {
+.logo {
+  display: block;
+}
+
+.lead {
+  margin-top: 28px;
+  color: var(--color-text);
+  font-size: 16px;
+  text-align: center;
+}
+
+.lead a {
+  margin-left: 4px;
   color: var(--color-navy);
-  font-size: 22px;
   font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  margin-top: 48px;
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--color-navy);
-  font-size: 14px;
-  font-weight: 700;
+  display: grid;
+  gap: 8px;
 }
 
-.field input {
-  padding: 10px 12px;
+.input {
+  width: 100%;
+  height: 60px;
+  padding: 0 24px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text);
+  border-radius: 10px;
+  color: var(--color-navy);
+  background: var(--color-white);
   font: inherit;
-  font-weight: 400;
+  font-size: 16px;
 }
 
-.field input::placeholder {
-  color: var(--color-placeholder);
-}
-
-.notice {
+.input::placeholder {
   color: var(--color-text-sub);
+}
+
+.input:focus {
+  border-color: var(--color-orange);
+  outline: 3px solid var(--color-cream);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.hint,
+.error {
   font-size: 14px;
+}
+
+.hint {
+  color: var(--color-text-sub);
 }
 
 .error {
   color: var(--color-error);
-  font-size: 14px;
 }
 
-.submit {
-  padding-block: 10px;
-  font-size: 14px;
+/* 역할 선택, 약관 동의 */
+.fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldset legend {
+  padding: 0;
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fieldset .error {
+  margin-top: 8px;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.role {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.role strong {
+  color: var(--color-navy);
+  font-size: 16px;
+}
+
+.role input {
+  position: absolute;
+  opacity: 0;
+}
+
+.role:has(input:checked) {
+  border-color: var(--color-orange);
+  background: var(--color-warm-bg);
+}
+
+.role:has(input:focus-visible) {
+  outline: 3px solid var(--color-peach);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: var(--color-text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-orange);
+}
+
+.checkAll {
+  margin-bottom: 8px;
+  padding-block: 18px;
+  border-radius: 10px;
+  color: var(--color-navy);
+  background: var(--color-surface);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 공통 버튼에서 크기만 변경 */
+.form .submit {
+  width: 100%;
+  height: 56px;
+  margin-top: 12px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
 /* RequireAuth 확인 중·권한 없음 안내 */
