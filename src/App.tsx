@@ -1,6 +1,44 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
+import { AuthProvider } from './domains/auth/AuthProvider'
+import { LoginPage } from './domains/auth/LoginPage'
+import { RequireAuth } from './domains/auth/RequireAuth'
+import { StudyHomePage } from './domains/study/StudyHomePage'
+import { StudySessionPage } from './domains/study/StudySessionPage'
 
-// 라우터 도입 전까지 구현된 화면을 바로 표시.
 export default function App() {
-  return <MonitoringPage />
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/study"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <StudyHomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/study/courses/:courseId/sections/:sectionId"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <StudySessionPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/monitoring"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <MonitoringPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  )
 }

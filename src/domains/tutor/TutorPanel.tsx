@@ -1,112 +1,121 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/Button'
-import { Tag } from '../../components/Tag'
-import { BlockedAnswer } from './BlockedAnswer'
+import { MarkdownContent } from '../../components/MarkdownContent'
+import { BlockReportForm } from './BlockReportForm'
 import styles from './tutor.module.css'
-import { TutorAnswer } from './TutorAnswer'
-import type { TutorMessage } from './types'
 import { useTutorConversation } from './useTutorConversation'
 
+/** 튜터가 쓰는 섹션 정보. 학습하기의 섹션 본문 응답을 그대로 전달 */
+export interface TutorSection {
+  id: number
+  course_id: number
+  chapter_id: number
+  chapter_no: number
+  chapter_title: string
+  task: string
+}
+
 interface TutorPanelProps {
-  courseId: number
-  chapterId: number
-  sectionId: number
-  /** 화면에 보이는 섹션 번호. 예: "3.1" */
-  sectionNo: string
-  /** 모의시험 화면에서 true. 표시만 바꾸며 실제 차단은 서버가 응시 상태로 판단 */
-  examMode?: boolean
+  userId: number
+  /** 지금 보고 있는 섹션. 질문 범위와 안내 문구에 사용 */
+  section: TutorSection
 }
 
-export function TutorPanel(props: TutorPanelProps) {
-  // 강의가 바뀌면 대화도 새로 시작
-  return <Conversation key={props.courseId} {...props} />
-}
+const MAX_LENGTH = 2000
+const RETELL_PROMPT = '방금 설명을 예시 상황으로 다시 설명해 줘'
 
-function Conversation({ courseId, chapterId, sectionId, sectionNo, examMode }: TutorPanelProps) {
-  const { entries, question, setQuestion, pending, error, send } = useTutorConversation(courseId, {
-    chapter_id: chapterId,
-    section_id: sectionId,
-  })
-  const list = useRef<HTMLDivElement>(null)
+export function TutorPanel({ userId, section }: TutorPanelProps) {
+  const { messages, loadingHistory, sending, error, send } = useTutorConversation(userId, section.course_id)
+  const [input, setInput] = useState('')
+  const listRef = useRef<HTMLDivElement>(null)
 
-  // 긴 답변도 처음부터 읽도록 마지막 질문을 맨 위에 맞춤. 오류는 맨 아래에 표시되므로 끝으로 이동
   useEffect(() => {
-    const box = list.current
-    if (!box) return
-    const lastQuestion = [...box.querySelectorAll<HTMLElement>('[data-question]')].at(-1)
-    const top = error || !lastQuestion ? box.scrollHeight : lastQuestion.offsetTop - box.offsetTop
-    box.scrollTo({ top })
-  }, [entries, pending, error])
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages, sending])
+
+  async function submit(content: string) {
+    const text = content.trim()
+    if (!text || sending) return
+    setInput('')
+    const ok = await send(text, { chapter_id: section.chapter_id, section_id: section.id })
+    if (!ok) setInput(text)
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void submit(input)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      void submit(input)
+    }
+  }
+
+  const lastMessage = messages.at(-1)
+  const canRetell = !sending && lastMessage?.role === 'ASSISTANT' && lastMessage.harness_result === 'PASSED'
 
   return (
-    <section className={styles.panel} aria-label="AI 튜터">
-      <header>
+    <aside className={styles.panel} aria-label="AI 튜터">
+      <div className={styles.head}>
         <h2>AI 튜터</h2>
-        {examMode ? (
-          <span className={styles.examBadge}>시험 모드</span>
-        ) : (
-          <Tag>지금 보는 곳: {sectionNo}</Tag>
-        )}
-      </header>
+        <span className={styles.badge}>지금 보는 중: {section.task}</span>
+      </div>
+      <p className={styles.scope}>
+        검색 범위: 현재 단원 {section.chapter_no}. {section.chapter_title} · {section.task} 섹션 + AWS 공식 문서
+      </p>
 
-      <div className={styles.messages} ref={list} aria-live="polite">
-        {!examMode && (
-          <p className={styles.range}>
-            검색 범위: 완료한 단원 + {sectionNo.split('.')[0]}단원 본문. 없으면 AWS 공식 문서
-          </p>
+      <div className={styles.messages} ref={listRef} aria-live="polite">
+        {loadingHistory && <p className={styles.empty}>대화 기록을 불러오고 있어요</p>}
+        {!loadingHistory && messages.length === 0 && (
+          <p className={styles.empty}>지금 보고 있는 섹션에서 궁금한 점을 질문해 보세요.</p>
         )}
-        {entries.length === 0 && !pending && (
-          <p className={styles.empty}>
-            {examMode
-              ? '시험 중에는 정답과 풀이를 알려 드릴 수 없어요.'
-              : '공부하다 궁금한 점을 물어보세요.'}
-          </p>
-        )}
-        {entries.map((entry) =>
-          entry.role === 'USER' ? (
-            <p key={entry.key} className={styles.question} data-question>
-              {entry.content}
-            </p>
-          ) : entry.harness_result === 'BLOCKED' ? (
-            <BlockedAnswer key={entry.key} message={entry as TutorMessage} />
+        {messages.map((message) =>
+          message.role === 'USER' ? (
+            <div key={message.id} className={`${styles.bubble} ${styles.user} ${message.pending ? styles.pending : ''}`}>
+              {message.content}
+            </div>
           ) : (
-            <TutorAnswer key={entry.key} content={entry.content} source={entry.answer_source} />
+            <div
+              key={message.id}
+              className={`${styles.bubble} ${styles.assistant} ${message.harness_result === 'BLOCKED' ? styles.blocked : ''}`}
+            >
+              <MarkdownContent markdown={message.content} />
+              {message.harness_result === 'BLOCKED' && message.harness_event_id && (
+                <BlockReportForm eventId={message.harness_event_id} />
+              )}
+            </div>
           ),
         )}
-        {pending && <p className={styles.pending}>자료를 찾아 답변을 작성하고 있어요</p>}
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
+        {sending && <div className={`${styles.bubble} ${styles.assistant} ${styles.typing}`}>답변을 작성하고 있어요</div>}
+        {canRetell && (
+          <button type="button" className={styles.chip} onClick={() => void submit(RETELL_PROMPT)}>
+            예시 상황으로 다시 설명
+          </button>
         )}
       </div>
 
-      <form
-        className={styles.input}
-        onSubmit={(event) => {
-          event.preventDefault()
-          send()
-        }}
-      >
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      <form className={styles.input} onSubmit={handleSubmit}>
         <textarea
-          aria-label="질문"
-          placeholder="질문을 입력하세요"
           rows={1}
-          maxLength={2000}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          onKeyDown={(event) => {
-            // 한글 조합 중 Enter는 글자 확정이므로 전송하지 않음
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              send()
-            }
-          }}
+          maxLength={MAX_LENGTH}
+          placeholder="질문을 입력해 주세요"
+          aria-label="질문"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
         />
-        <Button type="submit" variant="primary" disabled={pending || !question.trim()}>
+        <Button type="submit" variant="primary" disabled={sending || !input.trim()}>
           전송
         </Button>
       </form>
-    </section>
+    </aside>
   )
 }

@@ -1,60 +1,106 @@
-import { useEffect, useRef, useState } from 'react'
-import { getMessages, sendMessage, startConversation } from './api'
-import type { QuestionScope, TutorMessage } from './types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, errorMessage } from '../../api/client'
+import * as tutorApi from './api'
+import { clearConversationId, loadConversationId, saveConversationId } from './tutorStorage'
+import type { SendMessageRequest, TutorMessage } from './types'
 
-type Entry = Pick<TutorMessage, 'role' | 'content'> & Partial<TutorMessage> & { key: string }
+export type ChatMessage = TutorMessage & {
+  /** 차단 신고에 쓰는 이벤트 ID. 방금 받은 차단 답변에만 있음 */
+  harness_event_id?: number | null
+  pending?: boolean
+}
 
-export function useTutorConversation(courseId: number, scope: QuestionScope) {
-  const storageKey = `tutor-conversation-${courseId}`
-  const [entries, setEntries] = useState<Entry[]>([])
-  const [question, setQuestion] = useState('')
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-  const conversationId = useRef<string | null>(null)
+type Scope = Omit<SendMessageRequest, 'content'>
 
-  // 새로고침하거나 다른 화면에 다녀와도 하던 대화를 이어서 표시
+const STALE_CONVERSATION = new Set(['TUTOR_CONVERSATION_NOT_FOUND', 'TUTOR_CONVERSATION_FORBIDDEN'])
+
+function isStaleConversation(error: unknown): boolean {
+  return error instanceof ApiError && (STALE_CONVERSATION.has(error.code) || error.status === 404)
+}
+
+/** 강의별 튜터 대화. 대화 목록 API가 없어 대화 ID는 브라우저에 보관 */
+export function useTutorConversation(userId: number, courseId: number) {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [loadingHistory, setLoadingHistory] = useState(() => loadConversationId(userId, courseId) !== null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const conversationId = useRef<string | null>(loadConversationId(userId, courseId))
+  const tempId = useRef(-1)
+
   useEffect(() => {
-    const saved = sessionStorage.getItem(storageKey)
-    if (!saved) return
-    let ignore = false
-    getMessages(saved)
-      .then((messages) => {
-        if (ignore || conversationId.current) return
-        conversationId.current = saved
-        setEntries(messages.map((message) => ({ ...message, key: `m${message.id}` })))
+    const id = loadConversationId(userId, courseId)
+    conversationId.current = id
+    if (!id) return
+    const controller = new AbortController()
+    tutorApi
+      .fetchMessages(id, controller.signal)
+      .then(setMessages)
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return
+        if (isStaleConversation(err)) {
+          clearConversationId(userId, courseId)
+          conversationId.current = null
+        } else {
+          setError(errorMessage(err))
+        }
       })
-      .catch(() => {
-        // 불러오지 못하면 다음 질문에서 새 대화로 시작
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingHistory(false)
       })
-    return () => {
-      ignore = true
-    }
-  }, [storageKey])
+    return () => controller.abort()
+  }, [userId, courseId])
 
-  async function send() {
-    const content = question.trim()
-    if (!content || pending) return
-    const key = crypto.randomUUID()
-    setEntries((current) => [...current, { key, role: 'USER', content }])
-    setQuestion('')
-    setError('')
-    setPending(true)
-    try {
-      if (!conversationId.current) {
-        conversationId.current = (await startConversation(courseId)).id
-        sessionStorage.setItem(storageKey, conversationId.current)
+  const ensureConversation = useCallback(async () => {
+    if (conversationId.current) return conversationId.current
+    const conversation = await tutorApi.startConversation(courseId)
+    saveConversationId(userId, courseId, conversation.id)
+    conversationId.current = conversation.id
+    return conversation.id
+  }, [userId, courseId])
+
+  /** 질문 전송. 실패하면 false를 돌려주어 입력창 내용을 유지 */
+  const send = useCallback(
+    async (content: string, scope: Scope): Promise<boolean> => {
+      const optimistic: ChatMessage = {
+        id: tempId.current--,
+        role: 'USER',
+        content,
+        harness_result: 'PASSED',
+        created_at: new Date().toISOString(),
+        pending: true,
       }
-      const answer = await sendMessage(conversationId.current, scope, content)
-      setEntries((current) => [...current, { ...answer, key: `m${answer.id}` }])
-    } catch (caught) {
-      // 실패한 질문은 서버에 저장되지 않으므로 입력창으로 되돌림
-      setEntries((current) => current.filter((entry) => entry.key !== key))
-      setQuestion((typed) => typed || content)
-      setError((caught as Error).message)
-    } finally {
-      setPending(false)
-    }
-  }
+      setMessages((prev) => [...prev, optimistic])
+      setSending(true)
+      setError(null)
 
-  return { entries, question, setQuestion, pending, error, send }
+      const payload = { ...scope, content }
+      try {
+        let answer
+        try {
+          answer = await tutorApi.sendMessage(await ensureConversation(), payload)
+        } catch (err) {
+          // 저장해 둔 대화가 삭제됐거나 다른 계정의 것이면 새 대화로 한 번 재시도
+          if (!isStaleConversation(err)) throw err
+          clearConversationId(userId, courseId)
+          conversationId.current = null
+          answer = await tutorApi.sendMessage(await ensureConversation(), payload)
+        }
+        setMessages((prev) => [
+          ...prev.map((m) => (m.id === optimistic.id ? { ...m, pending: false } : m)),
+          answer,
+        ])
+        return true
+      } catch (err) {
+        // 답변 실패 시 서버도 질문을 저장하지 않음
+        setMessages((prev) => prev.filter((m) => m.id !== optimistic.id))
+        setError(errorMessage(err))
+        return false
+      } finally {
+        setSending(false)
+      }
+    },
+    [ensureConversation, userId, courseId],
+  )
+
+  return { messages, loadingHistory, sending, error, send }
 }

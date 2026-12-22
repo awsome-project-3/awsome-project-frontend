@@ -1,0 +1,101 @@
+/* 학습 본문·튜터 답변 공통 마크다운. mermaid 다이어그램 포함 */
+
+.markdown {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0 0 12px;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 20px;
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown a {
+  color: var(--color-info);
+}
+
+.markdown code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-size: 13px;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: var(--color-white);
+  background: var(--color-navy);
+}
+
+.markdown pre code {
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  color: var(--color-navy);
+  background: var(--color-surface);
+}
+
+.figure {
+  margin: 16px 0;
+}
+
+.figure figcaption {
+  margin-bottom: 6px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.diagram {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.diagramPending {
+  align-items: center;
+  min-height: 128px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
