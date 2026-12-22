@@ -20,3 +20,11 @@ export interface LoginResponse {
   token_type: 'bearer'
   expires_in: number
 }
+
+/** POST /api/auth/signup 요청. 관리자는 운영자가 사전 등록 */
+export interface SignupRequest {
+  email: string
+  nickname: string
+  password: string
+  role: Exclude<UserRole, 'ADMIN'>
+}
