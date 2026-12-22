@@ -24,7 +24,7 @@ export function StudyLayout({ activeMenu, children }: StudyLayoutProps) {
       width="wide"
       headerEnd={
         <div className={styles.headerEnd}>
-          <UserProfile name={user.nickname} />
+          <UserProfile name={user.nickname} href="/home" />
           <Button onClick={() => void logout()}>로그아웃</Button>
         </div>
       }

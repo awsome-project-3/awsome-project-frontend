@@ -1,0 +1,148 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { ApiError } from '../../api/client'
+import { useApiQuery } from '../../api/useApiQuery'
+import { Card } from '../../components/Card'
+import { useCurrentUser } from '../auth/useCurrentUser'
+import { fetchCourseChapters } from './api'
+import { CourseCard } from './components/CourseCard'
+import { allSections, summarizeProgress } from './courseProgress'
+import styles from './dashboard.module.css'
+import type { StudyMenuKey } from './layout/studyMenu'
+import { StudyLayout } from './layout/StudyLayout'
+import { StudyMenuIcon } from './layout/StudyMenuIcon'
+import { studyCourseIds } from './studyStorage'
+import type { CourseChapters } from './types'
+import { useStudyProgress } from './useStudyProgress'
+
+function formatMinutes(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${rest}분`
+  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
+}
+
+/** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내 */
+function EmptyState({ icon, children }: { icon: StudyMenuKey; children: ReactNode }) {
+  return (
+    <div className={styles.empty}>
+      <span className={styles.emptyIcon}>
+        <StudyMenuIcon menu={icon} />
+      </span>
+      <p>{children}</p>
+    </div>
+  )
+}
+
+function ChapterProgress({ course, completed }: { course: CourseChapters; completed: Set<number> }) {
+  return (
+    <ul className={styles.chapters}>
+      {course.chapters.map((chapter) => {
+        const total = chapter.sections.length
+        const done = chapter.sections.filter((section) => completed.has(section.id)).length
+        return (
+          <li key={chapter.id}>
+            <div className={styles.row}>
+              <span className={styles.chapterTitle}>
+                {chapter.chapter_no}. {chapter.title}
+              </span>
+              <strong>
+                {done}/{total}
+              </strong>
+            </div>
+            <div className={styles.track} aria-hidden="true">
+              <div style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** 학습자 홈. 수강 중인 강의와 진도, 내 정보를 한 화면에 표시 */
+export function DashboardPage() {
+  const user = useCurrentUser()
+  const courseIds = studyCourseIds()
+  // 진도와 내 정보는 첫 번째 강의 기준
+  const courseId = courseIds[0] ?? 0
+  const query = useApiQuery(courseId ? `course:${courseId}` : null, (signal) => fetchCourseChapters(courseId, signal))
+  const { loaded, error: progressError, completed } = useStudyProgress(user.id, courseId)
+
+  const isNotEnrolled =
+    courseId === 0 || (query.error instanceof ApiError && query.error.code === 'CONTENT_NOT_ENROLLED')
+  const course = query.data && loaded ? query.data : null
+  const errorMessage = isNotEnrolled ? null : (query.error ?? progressError)?.message
+  const summary = course && summarizeProgress(course, completed)
+  const remainingMinutes =
+    course &&
+    allSections(course)
+      .filter((section) => !completed.has(section.id))
+      .reduce((sum, section) => sum + (section.estimated_minutes ?? 0), 0)
+
+  return (
+    <StudyLayout activeMenu="home">
+      <h1 className={styles.title}>홈</h1>
+      <div className={styles.grid}>
+        <section className={styles.study} aria-label="학습하기">
+          <header className={styles.studyHeader}>
+            <h2>학습하기</h2>
+            <Link to="/study">내 강의 ›</Link>
+          </header>
+          {isNotEnrolled ? (
+            <EmptyState icon="study">수강 중인 강의가 없어요.</EmptyState>
+          ) : (
+            courseIds.map((id) => <CourseCard key={id} courseId={id} userId={user.id} completedOnly={false} />)
+          )}
+        </section>
+
+        <Card title="내 정보">
+          <div className={styles.profile}>
+            <strong>{user.nickname}</strong>
+            <span>{user.email}</span>
+          </div>
+          <dl className={styles.facts}>
+            <div>
+              <dt>완료한 단원</dt>
+              <dd>{summary ? `${summary.completedChapters} / ${summary.totalChapters}` : '-'}</dd>
+            </div>
+            <div>
+              <dt>완료한 섹션</dt>
+              <dd>{summary ? `${summary.completedSections} / ${summary.totalSections}` : '-'}</dd>
+            </div>
+            <div>
+              <dt>남은 학습 시간</dt>
+              <dd>{remainingMinutes === null ? '-' : formatMinutes(remainingMinutes)}</dd>
+            </div>
+          </dl>
+        </Card>
+
+        <Card title="모의시험">
+          <EmptyState icon="mock-exam">
+            모의시험을 준비하고 있어요.
+            <br />
+            열리면 여기에서 응시할 수 있어요.
+          </EmptyState>
+        </Card>
+
+        <Card title="진도 보기">
+          {course ? (
+            <ChapterProgress course={course} completed={completed} />
+          ) : (
+            <EmptyState icon="scores">
+              {errorMessage ?? (isNotEnrolled ? '강의를 수강하면 단원별 진도가 보여요.' : '진도를 불러오고 있어요.')}
+            </EmptyState>
+          )}
+        </Card>
+
+        <Card title="AI 질문">
+          <EmptyState icon="ai-question">
+            단원별 문제를 준비하고 있어요.
+            <br />
+            열리면 여기에서 풀 수 있어요.
+          </EmptyState>
+        </Card>
+      </div>
+    </StudyLayout>
+  )
+}

@@ -8,7 +8,7 @@ interface StudyMenuItem {
 }
 
 export const STUDY_MENU: readonly StudyMenuItem[] = [
-  { key: 'home', label: '홈' },
+  { key: 'home', label: '홈', path: '/home' },
   { key: 'study', label: '학습하기', path: '/study' },
   { key: 'scores', label: '성적 보기' },
   { key: 'ai-question', label: 'AI 질문' },

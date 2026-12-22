@@ -6,7 +6,7 @@
 | --- | --- |
 | 대상 역할 | 수강생(`STUDENT`) |
 | 코드 위치 | `src/domains/study/` |
-| 경로 | `/study` (학습하기 홈), `/study/courses/:courseId/sections/:sectionId` (학습 진행) |
+| 경로 | `/home` (홈, 대시보드), `/study` (학습하기), `/study/courses/:courseId/sections/:sectionId` (학습 진행) |
 | 디자인 | Figma 학습하기 홈 · 학습 진행 시안 |
 | 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 목록·모의시험·AI 문제 출제는 미구현 |
 | 관련 도메인 | AI 튜터 패널은 `src/domains/tutor/`. [AI 튜터 결정 사항](../tutor/decisions.md) 참조 |
@@ -62,7 +62,7 @@ export function StudyHomePage() {
 
 | 순서 | 메뉴 | `activeMenu` | 상태 |
 | --- | --- | --- | --- |
-| 1 | 홈 | `home` | 준비 중 |
+| 1 | 홈 | `home` | 구현. 내 정보·진도는 첫 번째 강의 기준, 모의시험·AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
 | 3 | 성적 보기 | `scores` | 준비 중 |
 | 4 | AI 질문 | `ai-question` | 준비 중 |
@@ -184,6 +184,6 @@ stateDiagram-v2
 - [ ] 단원 모의시험 화면 연결
 - [ ] AI 단원 문제 출제 API 연결
 - [ ] 단원·강의 완료 안내 화면 ("단원 학습 완료", "SAA 학습 완료")
-- [ ] 학습자 메뉴의 홈·성적 보기·AI 질문·내 정보 화면 연결
+- [ ] 학습자 메뉴의 성적 보기·AI 질문·내 정보 화면 연결
 - [ ] 모의시험 등 다른 학습자 도메인이 생기면 `StudyLayout` 위치 재검토
 - [ ] 회원가입 화면
