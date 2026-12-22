@@ -35,5 +35,10 @@ export interface BlockReport {
     decision: 'KEEP_BLOCK' | 'CONFIRM_FALSE_POSITIVE'
     reason: string
     decided_at: string
+    /** 오탐 확정 후 다시 만든 답변의 상태. 차단 유지면 null */
+    answer_status?: 'READY' | 'AFTER_EXAM' | 'BLOCKED_AGAIN' | null
+    /** READY일 때만 있음 */
+    answer?: string | null
+    answer_source?: TutorMessage['answer_source']
   } | null
 }

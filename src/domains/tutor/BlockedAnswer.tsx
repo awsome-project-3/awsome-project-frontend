@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
+import { TutorAnswer } from './TutorAnswer'
 import styles from './tutor.module.css'
 import type { BlockReport, TutorMessage } from './types'
 import { useBlockReport } from './useBlockReport'
@@ -79,6 +80,18 @@ function ReportStatus(props: { report: BlockReport; pending: boolean; onRefresh:
             : '차단이 유지되었어요'}
         </strong>
         <p>강사 의견: {decision.reason}</p>
+        {decision.answer && (
+          <TutorAnswer content={decision.answer} source={decision.answer_source} />
+        )}
+        {decision.answer_status === 'BLOCKED_AGAIN' && (
+          <p>다시 만든 답변이 다른 규칙에 걸려 보여 드릴 수 없어요.</p>
+        )}
+        {decision.answer_status === 'AFTER_EXAM' && (
+          <>
+            <p>답변은 시험이 끝나면 볼 수 있어요.</p>
+            <RefreshButton {...props} />
+          </>
+        )}
       </div>
     )
   }
@@ -86,9 +99,15 @@ function ReportStatus(props: { report: BlockReport; pending: boolean; onRefresh:
     <div role="status">
       <strong>신고가 접수되었어요</strong>
       <p>강사가 검토하고 있어요.</p>
-      <Button disabled={props.pending} onClick={props.onRefresh}>
-        {props.pending ? '확인하는 중' : '결과 확인'}
-      </Button>
+      <RefreshButton {...props} />
     </div>
+  )
+}
+
+function RefreshButton({ pending, onRefresh }: { pending: boolean; onRefresh: () => void }) {
+  return (
+    <Button disabled={pending} onClick={onRefresh}>
+      {pending ? '확인하는 중' : '결과 확인'}
+    </Button>
   )
 }

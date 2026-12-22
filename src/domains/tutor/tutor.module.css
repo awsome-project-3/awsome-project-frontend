@@ -198,8 +198,16 @@
   color: var(--color-error);
 }
 
-.panel :is(.blocked small, .report p) {
+.panel :is(.blocked small, .report p):not(.error, .answer *) {
   color: var(--color-text-sub);
+}
+
+.report > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 6px;
+  width: 100%;
 }
 
 .report form {
