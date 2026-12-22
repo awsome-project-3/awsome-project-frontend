@@ -57,6 +57,9 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const lastMessage = messages.at(-1)
   const canRetell = !sending && lastMessage?.role === 'ASSISTANT' && lastMessage.harness_result === 'PASSED'
 
+  // 이어서 누르면 직전 질문에 주제가 없어 자료를 찾지 못하므로 새 질문을 할 때까지 비활성
+  const retold = messages.findLast((message) => message.role === 'USER')?.content === RETELL_PROMPT
+
   return (
     <aside className={styles.panel} aria-label="AI 튜터">
       <TutorResizer />
@@ -92,7 +95,7 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
         )}
         {sending && <div className={`${styles.bubble} ${styles.assistant} ${styles.typing}`}>답변을 작성하고 있어요</div>}
         {canRetell && (
-          <button type="button" className={styles.chip} onClick={() => void submit(RETELL_PROMPT)}>
+          <button type="button" className={styles.chip} disabled={retold} onClick={() => void submit(RETELL_PROMPT)}>
             예시 상황으로 다시 설명
           </button>
         )}
