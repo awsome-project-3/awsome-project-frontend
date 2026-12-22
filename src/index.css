@@ -1,27 +1,58 @@
+/* 색상 토큰: Figma '컴포넌트 모음 > Color Chips' 기준. 화면 코드에서는 HEX 대신 이 변수를 사용. */
 :root {
-  font-family: system-ui, 'Malgun Gothic', sans-serif;
-  color: #17212b;
-  background: #f8fafc;
-  line-height: 1.6;
+  --color-orange: #fba82d;
+  --color-tangerine: #ffb84d;
+  --color-apricot: #ffc870;
+  --color-peach: #ffdca3;
+  --color-cream: #fff3df;
+  --color-navy: #243141;
+
+  --color-text: #3a4a5e;
+  --color-text-sub: #5b6575;
+  --color-placeholder: #98a1ae;
+  --color-border: #e4e7ec;
+  --color-surface: #f5f6f8;
+  --color-warm-bg: #fff8ee;
+  --color-white: #ffffff;
+
+  --color-info: #2f6fb0;
+  --color-success: #18794e;
+  --color-warning: #c2410c;
+  --color-error: #d14343;
+
+  font-family: 'Noto Sans KR', system-ui, 'Malgun Gothic', sans-serif;
+  color: var(--color-text);
+  background: var(--color-white);
+  line-height: 1.45;
 }
 
-body {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
   margin: 0;
 }
 
-main {
-  max-width: 48rem;
-  margin-inline: auto;
-  padding: clamp(2rem, 8vw, 6rem) 1.5rem;
+ul {
+  padding: 0;
+  list-style: none;
 }
 
-h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 8vw, 4rem);
-  line-height: 1.1;
+button {
+  font: inherit;
 }
 
-p {
-  margin: 1rem 0 0;
-  color: #475569;
+:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
 }
