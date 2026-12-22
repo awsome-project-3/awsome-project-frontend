@@ -1,0 +1,8 @@
+.tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--color-text-sub);
+  background: var(--color-surface);
+  font-size: 12px;
+  white-space: nowrap;
+}
