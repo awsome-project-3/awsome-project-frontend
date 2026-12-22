@@ -1,0 +1,95 @@
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.modeChip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--color-navy);
+  background: var(--color-cream);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1100px);
+  gap: 48px;
+  padding-block: 40px 96px;
+}
+
+.menu {
+  display: grid;
+  gap: 4px;
+}
+
+.menuItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--color-text);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: default;
+}
+
+a.menuItem {
+  cursor: pointer;
+}
+
+a.menuItem:hover {
+  background: var(--color-surface);
+}
+
+/* 현재 화면의 메뉴. AdminLayout의 activeMenu로 결정. */
+a.menuItem[aria-current='page'] {
+  color: var(--color-navy);
+  background: var(--color-warm-bg);
+  font-weight: 700;
+}
+
+.menuIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-text-sub);
+}
+
+.menuItem[aria-current='page'] .menuIcon {
+  color: var(--color-orange);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1024px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 20px;
+  }
+
+  .menu {
+    display: flex;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .modeChip {
+    display: none;
+  }
+}

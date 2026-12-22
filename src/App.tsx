@@ -1,8 +1,6 @@
+import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
+
+// 라우터 도입 전까지 구현된 화면을 바로 표시.
 export default function App() {
-  return (
-    <main>
-      <h1>AWSome</h1>
-      <p>AI 튜터와 모의시험으로 AWS를 공부하는 학습 서비스</p>
-    </main>
-  )
+  return <MonitoringPage />
 }
