@@ -1,0 +1,97 @@
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 왼쪽 메뉴가 있는 화면. 관리자 레이아웃과 같은 간격 */
+.body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1100px);
+  gap: 48px;
+  padding-block: 40px 96px;
+}
+
+/* 메뉴 없이 본문만 쓰는 화면 */
+.full {
+  padding-block: 24px 64px;
+}
+
+.menu {
+  display: grid;
+  gap: 4px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--color-text);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: default;
+}
+
+a.menuItem {
+  cursor: pointer;
+}
+
+a.menuItem:hover {
+  background: var(--color-surface);
+}
+
+a.menuItem[aria-current='page'] {
+  color: var(--color-navy);
+  background: var(--color-warm-bg);
+  font-weight: 700;
+}
+
+span.menuItem {
+  color: var(--color-placeholder);
+}
+
+.menuIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-text-sub);
+}
+
+span.menuItem .menuIcon {
+  color: var(--color-placeholder);
+}
+
+.menuItem[aria-current='page'] .menuIcon {
+  color: var(--color-orange);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1024px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 20px;
+  }
+
+  .menu {
+    display: flex;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerEnd {
+    gap: 8px;
+  }
+}
