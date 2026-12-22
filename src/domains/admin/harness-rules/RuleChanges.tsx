@@ -1,3 +1,4 @@
+import styles from './harnessRules.module.css'
 import type { HarnessRuleChange } from './types'
 import { useRuleChanges } from './useRuleChanges'
 
@@ -11,19 +12,19 @@ const LABELS: Record<string, string> = {
   max_tokens: '토큰 상한',
 }
 
-export default function RuleChanges({ ruleId }: { ruleId: number }) {
+export function RuleChanges({ ruleId }: { ruleId: number }) {
   const { changes, error } = useRuleChanges(ruleId)
 
   return (
-    <section className="rule-changes">
+    <section className={styles.changes}>
       <h3>변경 이력</h3>
       {error && (
-        <p className="rule-error" role="alert">
+        <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-      {!changes && !error && <p>불러오는 중입니다.</p>}
-      {changes?.length === 0 && <p>변경한 적이 없습니다.</p>}
+      {!changes && !error && <p>변경 이력을 불러오고 있어요</p>}
+      {changes?.length === 0 && <p>변경한 적이 없어요</p>}
       <ol>
         {changes?.map((change) => (
           <li key={change.id}>

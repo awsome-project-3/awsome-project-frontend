@@ -1,3 +1,4 @@
+import styles from './harnessRules.module.css'
 import type { RuleThreshold } from './types'
 
 interface ThresholdFieldsProps {
@@ -5,7 +6,7 @@ interface ThresholdFieldsProps {
   onChange: (value: RuleThreshold) => void
 }
 
-export default function ThresholdFields({ value, onChange }: ThresholdFieldsProps) {
+export function ThresholdFields({ value, onChange }: ThresholdFieldsProps) {
   const set = (changes: Partial<RuleThreshold>) => onChange({ ...value, ...changes })
 
   return (
@@ -33,7 +34,7 @@ export default function ThresholdFields({ value, onChange }: ThresholdFieldsProp
         </label>
       )}
       {value.exam_only !== undefined && (
-        <label className="rule-check">
+        <label className={styles.check}>
           <input
             type="checkbox"
             checked={value.exam_only}

@@ -2,9 +2,18 @@
 
 관리자가 AI 호출 검사 규칙을 조회·등록·수정하는 화면의 동작과 백엔드 연동 결정 정리.
 
-## 사용 방법
+| 항목 | 내용 |
+| --- | --- |
+| 대상 역할 | 관리자 |
+| 코드 위치 | `src/domains/admin/harness-rules/` |
+| 예정 경로 | `/admin/harness-rules` (라우터 도입 후) |
+| 현재 상태 | 백엔드 API 연동 완료, 라우터 연결 전 |
 
-- `<HarnessRulesPage />`를 관리자 메뉴의 화면으로 연결. 전달할 값 없음
+## 화면 구성
+
+- `AdminLayout`(`activeMenu="harness-rules"`)과 공통 `Card`, `DataTable`, `Button`, `Tag` 사용. 색상은 `src/index.css`의 변수만 사용
+- 스위치와 오른쪽 패널은 이 화면에서만 쓰므로 화면 폴더에 배치
+- 라우터 연결 시 `admin/layout/adminMenu.ts`의 `harness-rules`에 `path` 추가 필요. 그 전에는 메뉴가 준비 중으로 표시
 - 관리자가 아니면 백엔드가 403으로 거부하므로 화면에는 오류 메시지만 표시
 
 ## 규칙 수정
@@ -26,4 +35,4 @@
 
 ## 남은 작업
 
-- 공통 HTTP 요청 코드(`src/api/`) 병합 후 `harness/api.ts`의 임시 요청 함수 교체
+- 공통 HTTP 요청 코드(`src/api/`) 병합 후 `admin/harness-rules/api.ts`의 임시 요청 함수 교체

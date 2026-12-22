@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import { createRule } from './api'
-import RulePanel from './RulePanel'
+import styles from './harnessRules.module.css'
+import { RulePanel } from './RulePanel'
 import { RULE_TEMPLATES } from './ruleTemplates'
-import ThresholdFields from './ThresholdFields'
+import { ThresholdFields } from './ThresholdFields'
 import type { RuleThreshold } from './types'
 import { useSaveRule } from './useSaveRule'
 
@@ -16,7 +18,7 @@ interface RuleCreatePanelProps {
   onSaved: () => void
 }
 
-export default function RuleCreatePanel(props: RuleCreatePanelProps) {
+export function RuleCreatePanel(props: RuleCreatePanelProps) {
   const { registeredCodes, onClose, onSaved } = props
   const [selected, setSelected] = useState('')
   const [ruleCode, setRuleCode] = useState('')
@@ -35,7 +37,7 @@ export default function RuleCreatePanel(props: RuleCreatePanelProps) {
 
   return (
     <RulePanel title="답변 검사 규칙 등록" onClose={onClose}>
-      <p>기준에 맞는 답변을 AI가 찾아 차단합니다. 등록하면 바로 켜집니다.</p>
+      <p>기준에 맞는 답변을 AI가 찾아 차단해요. 등록하면 바로 켜져요.</p>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -99,17 +101,15 @@ export default function RuleCreatePanel(props: RuleCreatePanelProps) {
           />
         </label>
         {error && (
-          <p className="rule-error" role="alert">
+          <p className={styles.error} role="alert">
             {error}
           </p>
         )}
-        <div className="rule-actions">
-          <button type="button" onClick={onClose}>
-            취소
-          </button>
-          <button type="submit" className="rule-primary" disabled={pending}>
+        <div className={styles.actions}>
+          <Button onClick={onClose}>취소</Button>
+          <Button type="submit" variant="primary" disabled={pending}>
             {pending ? '등록하는 중' : '등록'}
-          </button>
+          </Button>
         </div>
       </form>
     </RulePanel>

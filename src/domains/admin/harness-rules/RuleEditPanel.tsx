@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import { updateRule } from './api'
-import RuleChanges from './RuleChanges'
-import RulePanel from './RulePanel'
-import ThresholdFields from './ThresholdFields'
+import styles from './harnessRules.module.css'
+import { RuleChanges } from './RuleChanges'
+import { RulePanel } from './RulePanel'
+import { ThresholdFields } from './ThresholdFields'
 import type { HarnessRule, RuleThreshold } from './types'
 import { useSaveRule } from './useSaveRule'
 
@@ -14,7 +16,7 @@ interface RuleEditPanelProps {
   onSaved: () => void
 }
 
-export default function RuleEditPanel(props: RuleEditPanelProps) {
+export function RuleEditPanel(props: RuleEditPanelProps) {
   const { rule, initialEnabled, onClose, onSaved } = props
   const [enabled, setEnabled] = useState(initialEnabled)
   const [threshold, setThreshold] = useState(rule.threshold)
@@ -36,22 +38,23 @@ export default function RuleEditPanel(props: RuleEditPanelProps) {
           save(() => updateRule(rule.id, { ...changes, reason: reason.trim() }))
         }}
       >
-        <label className="rule-check">
+        <label className={styles.check}>
           <input
             type="checkbox"
             role="switch"
+            className={styles.switch}
             checked={enabled}
             onChange={(event) => setEnabled(event.target.checked)}
           />
           {enabled ? '켜짐' : '꺼짐'}
         </label>
         {rule.enabled && !enabled && (
-          <p className="rule-warning">저장하면 이 검사 없이 튜터가 답변합니다.</p>
+          <p className={styles.warning}>저장하면 이 검사 없이 튜터가 답변해요.</p>
         )}
         {threshold ? (
           <ThresholdFields value={threshold} onChange={setThreshold} />
         ) : (
-          <p>이 규칙은 켜기와 끄기만 바꿀 수 있습니다.</p>
+          <p>이 규칙은 켜기와 끄기만 바꿀 수 있어요.</p>
         )}
         <label>
           변경 사유 (필수)
@@ -63,23 +66,21 @@ export default function RuleEditPanel(props: RuleEditPanelProps) {
             onChange={(event) => setReason(event.target.value)}
           />
         </label>
-        <p>저장하면 다음 요청부터 바로 적용되고 변경 이력에 남습니다.</p>
+        <p>저장하면 다음 요청부터 바로 적용되고 변경 이력에 남아요.</p>
         {error && (
-          <p className="rule-error" role="alert">
+          <p className={styles.error} role="alert">
             {error}
           </p>
         )}
-        <div className="rule-actions">
-          <button type="button" onClick={onClose}>
-            취소
-          </button>
-          <button
+        <div className={styles.actions}>
+          <Button onClick={onClose}>취소</Button>
+          <Button
             type="submit"
-            className="rule-primary"
+            variant="primary"
             disabled={pending || !changed || !reason.trim()}
           >
             {pending ? '저장하는 중' : '저장'}
-          </button>
+          </Button>
         </div>
       </form>
       <RuleChanges ruleId={rule.id} />
