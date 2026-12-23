@@ -70,6 +70,8 @@ export function DashboardPage() {
   const { loaded, error: progressError, completed } = useStudyProgress(user.id, courseId)
 
   const isNotEnrolled = enrollments.data?.items.length === 0
+  // 모의시험은 강의를 모두 수강해야 응시 가능(서버도 403 EXAM_COURSE_NOT_COMPLETED로 막음)
+  const examOpen = enrollments.data?.items.some((item) => item.status === 'COMPLETED') ?? false
   const course = query.data && loaded ? query.data : null
   const errorMessage = (enrollments.error ?? query.error ?? progressError)?.message
   const summary = course && summarizeProgress(course, completed)
@@ -125,14 +127,30 @@ export function DashboardPage() {
           <EmptyState
             icon="mock-exam"
             action={
-              <Link className={styles.emptyAction} to="/exams">
-                모의시험 보기 ›
-              </Link>
+              examOpen ? (
+                <Link className={styles.emptyAction} to="/exams">
+                  모의시험 보기 ›
+                </Link>
+              ) : (
+                <span className={styles.emptyActionDisabled} aria-disabled="true">
+                  모의시험 보기 ›
+                </span>
+              )
             }
           >
-            카메라로 자리를 확인한 뒤
-            <br />
-            실전처럼 시험을 풀어 볼 수 있어요.
+            {examOpen ? (
+              <>
+                카메라로 자리를 확인한 뒤
+                <br />
+                실전처럼 시험을 풀어 볼 수 있어요.
+              </>
+            ) : (
+              <>
+                강의를 모두 수강하면
+                <br />
+                모의시험을 볼 수 있어요.
+              </>
+            )}
           </EmptyState>
         </Card>
 

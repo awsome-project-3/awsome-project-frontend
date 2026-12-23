@@ -1,10 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { HarnessEventsPage } from './domains/admin/harness-events/HarnessEventsPage'
+import { HarnessRulesPage } from './domains/admin/harness-rules/HarnessRulesPage'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
 import { YoloPage } from './domains/admin/yolo/YoloPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
 import { SignupPage } from './domains/auth/SignupPage'
+import { CourseListPage } from './domains/course/CourseListPage'
 import { LandingPage } from './domains/landing/LandingPage'
 import { ExamListPage } from './domains/mock-exam/ExamListPage'
 import { ExamResultPage } from './domains/mock-exam/ExamResultPage'
@@ -30,6 +33,14 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <DashboardPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/courses"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <CourseListPage />
               </RequireAuth>
             }
           />
@@ -105,6 +116,22 @@ export default function App() {
             element={
               <RequireAuth roles={['ADMIN']}>
                 <MonitoringPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/harness-rules"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <HarnessRulesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/harness-events"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <HarnessEventsPage />
               </RequireAuth>
             }
           />

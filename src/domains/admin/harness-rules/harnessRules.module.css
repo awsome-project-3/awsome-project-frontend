@@ -1,0 +1,245 @@
+/* 페이지 배치 */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.toolbar,
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tabs a {
+  padding-bottom: 6px;
+  border-bottom: 3px solid transparent;
+  color: var(--color-placeholder);
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--color-text-sub);
+}
+
+.tabs a[aria-current='page'] {
+  border-color: var(--color-orange);
+  color: var(--color-navy);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.caption {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.loading {
+  padding: 120px 0;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+.errorNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-error);
+  border-radius: 12px;
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+/* 규칙 표. 공통 표는 줄을 바꾸지 않으므로 긴 설명만 줄바꿈 허용 */
+.description {
+  display: block;
+  min-width: 200px;
+  white-space: normal;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-placeholder);
+  appearance: none;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.switch::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-white);
+  content: '';
+}
+
+.switch:checked {
+  background: var(--color-success);
+}
+
+.switch:checked::before {
+  left: 18px;
+}
+
+/* 오른쪽 등록·수정 패널 */
+.panel {
+  width: min(448px, 100%);
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 24px;
+  border: 0;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.panel::backdrop {
+  background: color-mix(in srgb, var(--color-navy) 40%, transparent);
+}
+
+.panel h2 {
+  color: var(--color-navy);
+  font-size: 17px;
+}
+
+.panel > p {
+  margin-top: 8px;
+}
+
+.panel p {
+  color: var(--color-text-sub);
+}
+
+.close {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-text-sub);
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-surface);
+}
+
+.panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-text-sub);
+}
+
+.panel .check {
+  flex-direction: row;
+  align-items: center;
+  color: var(--color-text);
+}
+
+.panel :is(textarea, select, input:not([type='checkbox'])) {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-white);
+  font: inherit;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.panel .error {
+  color: var(--color-error);
+}
+
+.panel .warning {
+  padding: 8px 12px;
+  border: 1px solid var(--color-peach);
+  border-radius: 8px;
+  color: var(--color-warning);
+  background: var(--color-warm-bg);
+}
+
+/* 변경 이력 */
+.changes {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.changes h3 {
+  color: var(--color-navy);
+  font-size: 15px;
+}
+
+.changes ol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes :is(strong, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.changes strong {
+  color: var(--color-navy);
+}
+
+.changes small {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.changes ul {
+  margin-top: 4px;
+  padding-left: 18px;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}

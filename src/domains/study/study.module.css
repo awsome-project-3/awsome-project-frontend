@@ -241,7 +241,7 @@
 
 .session {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 340px;
+  grid-template-columns: 248px minmax(0, 1fr) min(var(--tutor-width, 340px), 40vw);
   gap: 24px;
   align-items: start;
 }

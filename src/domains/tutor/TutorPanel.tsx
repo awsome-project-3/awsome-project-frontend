@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/Button'
-import { MarkdownContent } from '../../components/MarkdownContent'
 import { BlockReportForm } from './BlockReportForm'
+import { TutorAnswer } from './TutorAnswer'
+import { TutorResizer } from './TutorResizer'
 import styles from './tutor.module.css'
+import { useReportNotice } from './useReportNotice'
 import { useTutorConversation } from './useTutorConversation'
 
 /** 튜터가 쓰는 섹션 정보. 학습하기의 섹션 본문 응답을 그대로 전달 */
@@ -26,12 +28,25 @@ const RETELL_PROMPT = '방금 설명을 예시 상황으로 다시 설명해 줘
 
 export function TutorPanel({ userId, section }: TutorPanelProps) {
   const { messages, loadingHistory, sending, error, send } = useTutorConversation(userId, section.course_id)
+  const { unseen, update, markSeen } = useReportNotice()
   const [input, setInput] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, sending])
+
+  function showReport() {
+    const [report] = unseen
+    markSeen(report)
+    const list = listRef.current
+    const answer = list?.querySelector<HTMLElement>(`[data-event-id="${report.event_id}"]`)
+    // 차단된 답변 바로 앞에 있는 질문부터 보이도록 이동
+    const question = answer?.previousElementSibling ?? answer
+    if (list && question instanceof HTMLElement) {
+      list.scrollTo({ top: question.offsetTop - list.offsetTop, behavior: 'smooth' })
+    }
+  }
 
   async function submit(content: string) {
     const text = content.trim()
@@ -56,15 +71,28 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const lastMessage = messages.at(-1)
   const canRetell = !sending && lastMessage?.role === 'ASSISTANT' && lastMessage.harness_result === 'PASSED'
 
+  // 이어서 누르면 직전 질문에 주제가 없어 자료를 찾지 못하므로 새 질문을 할 때까지 비활성
+  const retold = messages.findLast((message) => message.role === 'USER')?.content === RETELL_PROMPT
+
   return (
     <aside className={styles.panel} aria-label="AI 튜터">
+      <TutorResizer />
       <div className={styles.head}>
         <h2>AI 튜터</h2>
         <span className={styles.badge}>지금 보는 중: {section.task}</span>
       </div>
       <p className={styles.scope}>
-        검색 범위: 현재 단원 {section.chapter_no}. {section.chapter_title} · {section.task} 섹션 + AWS 공식 문서
+        검색 범위: 완료한 단원 + 현재 단원 {section.chapter_no}. {section.chapter_title}. 없으면 AWS 공식 문서
       </p>
+
+      {unseen.length > 0 && (
+        <div className={styles.notice} role="status">
+          <span>신고한 질문{unseen.length > 1 && ` ${unseen.length}건`}의 검토가 끝났어요</span>
+          <button type="button" className={styles.chip} onClick={showReport}>
+            결과 보기
+          </button>
+        </div>
+      )}
 
       <div className={styles.messages} ref={listRef} aria-live="polite">
         {loadingHistory && <p className={styles.empty}>대화 기록을 불러오고 있어요</p>}
@@ -79,18 +107,24 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
           ) : (
             <div
               key={message.id}
+              data-event-id={message.harness_event_id}
               className={`${styles.bubble} ${styles.assistant} ${message.harness_result === 'BLOCKED' ? styles.blocked : ''}`}
             >
-              <MarkdownContent markdown={message.content} />
+              <TutorAnswer content={message.content} source={message.answer_source} />
               {message.harness_result === 'BLOCKED' && message.harness_event_id && (
-                <BlockReportForm eventId={message.harness_event_id} />
+                <BlockReportForm
+                  eventId={message.harness_event_id}
+                  reportId={message.block_report_id}
+                  onUpdate={update}
+                  onSeen={markSeen}
+                />
               )}
             </div>
           ),
         )}
         {sending && <div className={`${styles.bubble} ${styles.assistant} ${styles.typing}`}>답변을 작성하고 있어요</div>}
         {canRetell && (
-          <button type="button" className={styles.chip} onClick={() => void submit(RETELL_PROMPT)}>
+          <button type="button" className={styles.chip} disabled={retold} onClick={() => void submit(RETELL_PROMPT)}>
             예시 상황으로 다시 설명
           </button>
         )}
