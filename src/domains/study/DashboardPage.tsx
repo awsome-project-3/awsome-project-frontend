@@ -21,14 +21,15 @@ function formatMinutes(minutes: number) {
   return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
 }
 
-/** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내 */
-function EmptyState({ icon, children }: { icon: StudyMenuKey; children: ReactNode }) {
+/** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내. action은 안내 아래 이동 링크 */
+function EmptyState({ icon, children, action }: { icon: StudyMenuKey; children: ReactNode; action?: ReactNode }) {
   return (
     <div className={styles.empty}>
       <span className={styles.emptyIcon}>
         <StudyMenuIcon menu={icon} />
       </span>
       <p>{children}</p>
+      {action}
     </div>
   )
 }
@@ -121,10 +122,17 @@ export function DashboardPage() {
         </Card>
 
         <Card title="모의시험">
-          <EmptyState icon="mock-exam">
-            모의시험을 준비하고 있어요.
+          <EmptyState
+            icon="mock-exam"
+            action={
+              <Link className={styles.emptyAction} to="/exams">
+                모의시험 보기 ›
+              </Link>
+            }
+          >
+            카메라로 자리를 확인한 뒤
             <br />
-            열리면 여기에서 응시할 수 있어요.
+            실전처럼 시험을 풀어 볼 수 있어요.
           </EmptyState>
         </Card>
 
