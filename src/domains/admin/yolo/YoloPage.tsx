@@ -2,7 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
 import { AdminLayout } from '../layout/AdminLayout'
-import type { BoardSummary, CourseBoard, DisplayState, Health, LiveSession, SeatState, YoloBoard, YoloEvent } from './types'
+import type {
+  BoardSummary,
+  CourseBoard,
+  DisplayState,
+  EventHealth,
+  Health,
+  LiveSession,
+  SeatState,
+  YoloBoard,
+  YoloEvent,
+} from './types'
 import { fetchYoloEvents } from './api'
 import { EVENT_LIMIT, EVENT_LIMIT_MORE, REFRESH_INTERVAL_MS, useYoloBoard } from './useYoloBoard'
 import styles from './yolo.module.css'
@@ -51,8 +61,15 @@ function needsCheck(summary: BoardSummary) {
   return summary.camera_error + summary.inference_down + summary.disconnected
 }
 
-/** 이벤트 한 건의 상태. 장치 문제가 자리 판정보다 우선 */
-function eventState(seat: SeatState, health: Health): { label: string; className: string } {
+/** 세션 종료 이벤트 문구 */
+const END_TEXT: Record<Exclude<EventHealth, Health>, string> = {
+  SUBMITTED: '제출 완료',
+  TIMED_OUT: '시간 종료',
+}
+
+/** 이벤트 한 건의 상태. 세션 종료 > 장치 문제 > 자리 판정 순 */
+function eventState(seat: SeatState, health: EventHealth): { label: string; className: string } {
+  if (health === 'SUBMITTED' || health === 'TIMED_OUT') return { label: END_TEXT[health], className: styles.gray }
   if (health !== 'OK') return { label: HEALTH_TEXT[health], className: styles.gray }
   if (seat === 'AWAY') return { label: '자리 비움', className: styles.away }
   if (seat === 'SEATED') return { label: '응시 중', className: styles.inExam }

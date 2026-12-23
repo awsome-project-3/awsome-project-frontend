@@ -2,6 +2,8 @@
 
 export type SeatState = 'SEATED' | 'AWAY' | 'UNKNOWN'
 export type Health = 'OK' | 'CAMERA_ERROR' | 'INFERENCE_ERROR' | 'INFERENCE_DOWN' | 'DISCONNECTED'
+/** 상태 이벤트의 health. 세션이 닫히면 종료 사유(SUBMITTED: 제출 완료, TIMED_OUT: 시간 종료)가 한 번 온다 */
+export type EventHealth = Health | 'SUBMITTED' | 'TIMED_OUT'
 /** 응시 중 파랑, 자리 비움(10초 이상) 빨강, 나머지 회색 */
 export type DisplayState = 'IN_EXAM' | 'AWAY' | 'CAMERA_ERROR' | 'INFERENCE_DOWN' | 'DISCONNECTED'
 
@@ -58,7 +60,7 @@ export interface YoloEvent {
   course_title: string
   exam_title: string
   seat_state: SeatState
-  health: Health
+  health: EventHealth
   occurred_at: string
   received_at: string
 }
