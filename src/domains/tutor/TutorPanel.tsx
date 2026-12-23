@@ -31,6 +31,24 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const { unseen, update, markSeen } = useReportNotice()
   const [input, setInput] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+
+  // 스크롤 전에는 헤더 아래에서, 스크롤 후에는 화면 위쪽 24px에서 시작
+  useEffect(() => {
+    function updateTop() {
+      const panel = panelRef.current
+      if (!panel) return
+      const top = Math.max(panel.getBoundingClientRect().top, 24)
+      panel.style.setProperty('--panel-top', `${top}px`)
+    }
+    updateTop()
+    window.addEventListener('scroll', updateTop, { passive: true })
+    window.addEventListener('resize', updateTop)
+    return () => {
+      window.removeEventListener('scroll', updateTop)
+      window.removeEventListener('resize', updateTop)
+    }
+  }, [])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
@@ -75,7 +93,7 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const retold = messages.findLast((message) => message.role === 'USER')?.content === RETELL_PROMPT
 
   return (
-    <aside className={styles.panel} aria-label="AI 튜터">
+    <aside className={styles.panel} aria-label="AI 튜터" ref={panelRef}>
       <TutorResizer />
       <div className={styles.head}>
         <h2>AI 튜터</h2>

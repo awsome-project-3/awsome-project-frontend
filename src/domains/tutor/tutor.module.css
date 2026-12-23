@@ -3,7 +3,8 @@
   top: 24px;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 48px);
+  /* 입력칸이 항상 화면 안에 보이도록 패널이 시작하는 위치만큼 높이를 줄임 */
+  height: calc(100vh - var(--panel-top, 24px) - 24px);
   padding: 20px 16px 16px;
   border: 1px solid var(--color-border);
   border-radius: 16px;
