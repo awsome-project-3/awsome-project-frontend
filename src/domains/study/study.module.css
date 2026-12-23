@@ -483,13 +483,30 @@ a.sectionItem:hover {
   opacity: 0.6;
 }
 
+/* 옆 버튼과 같은 굵기. 수강 완료로 열리면 빨간 버튼으로 강조 */
+.actions .examButton {
+  font-weight: 700;
+}
+
+.actions .examButton:not(:disabled) {
+  border-color: var(--color-error);
+  color: var(--color-white);
+  background: var(--color-error);
+}
+
+.actions .examButton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
 .actionsHint {
   color: var(--color-text-sub);
   font-size: 12px;
 }
 
+/* 같은 줄 버튼과 크기를 맞추려고 굵기 통일 */
 .actions .linkOutline {
   margin-left: auto;
+  font-weight: 700;
 }
 
 /* ───────── 좁은 화면: 세로 배치 ───────── */
