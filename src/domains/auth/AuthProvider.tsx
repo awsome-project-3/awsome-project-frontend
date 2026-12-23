@@ -6,6 +6,7 @@ import type { CurrentUser, LoginRequest } from './types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null | undefined>(() => (getAccessToken() ? undefined : null))
+  const [loggedOut, setLoggedOut] = useState(false)
 
   // 새로고침 시 남은 토큰으로 내 정보 복원
   useEffect(() => {
@@ -33,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(access_token)
     const me = await authApi.fetchMe()
     setUser(me)
+    setLoggedOut(false)
     return me
   }, [])
 
@@ -42,9 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearAccessToken()
       setUser(null)
+      setLoggedOut(true)
     }
   }, [])
 
-  const value = useMemo<AuthState>(() => ({ user, login, logout }), [user, login, logout])
+  const value = useMemo<AuthState>(() => ({ user, loggedOut, login, logout }), [user, loggedOut, login, logout])
   return <AuthContext value={value}>{children}</AuthContext>
 }
