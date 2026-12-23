@@ -114,11 +114,14 @@ function PracticeSetView({ initial }: { initial: PracticeSet }) {
             ) : (
               set.finished_at && (
                 <Button variant="primary" disabled={pending} onClick={() => void restart()}>
-                  다시 풀기
+                  재응시하기
                 </Button>
               )
             )}
-            <Button disabled={pending || index === set.questions.length - 1} onClick={() => move(index + 1)}>
+            <Button
+              disabled={pending || question.answer === null || index === set.questions.length - 1}
+              onClick={() => move(index + 1)}
+            >
               다음 문제
             </Button>
           </div>
