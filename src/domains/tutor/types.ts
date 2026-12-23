@@ -36,7 +36,7 @@ export interface BlockReport {
   reason: string
   status: string
   created_at: string
-  /** 강사 결정. 결정 전에는 null */
+  /** 관리자 결정. 결정 전에는 null */
   decision: {
     decision: 'KEEP_BLOCK' | 'CONFIRM_FALSE_POSITIVE'
     reason: string

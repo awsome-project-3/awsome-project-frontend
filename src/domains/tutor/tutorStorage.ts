@@ -16,3 +16,14 @@ export function saveConversationId(userId: number, courseId: number, id: string)
 export function clearConversationId(userId: number, courseId: number): void {
   localStorage.removeItem(conversationKey(userId, courseId))
 }
+
+// 확인한 신고 결과. 다시 알리지 않도록 보관
+const SEEN_REPORTS_KEY = 'awsome.tutor.seen-reports'
+
+export function loadSeenReports(): string[] {
+  return JSON.parse(localStorage.getItem(SEEN_REPORTS_KEY) ?? '[]')
+}
+
+export function saveSeenReports(results: string[]): void {
+  localStorage.setItem(SEEN_REPORTS_KEY, JSON.stringify(results))
+}

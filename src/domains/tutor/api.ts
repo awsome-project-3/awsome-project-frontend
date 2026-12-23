@@ -21,7 +21,7 @@ export function reportBlock(eventId: number, reason: string): Promise<BlockRepor
   return apiRequest('/block-reports', { method: 'POST', body: { event_id: eventId, reason } })
 }
 
-/** 신고 결과 조회. 강사가 결정하면 decision에 결과가 담김 */
+/** 신고 결과 조회. 관리자가 결정하면 decision에 결과가 담김 */
 export function fetchBlockReport(reportId: number): Promise<BlockReport> {
   return apiRequest(`/block-reports/${reportId}`)
 }

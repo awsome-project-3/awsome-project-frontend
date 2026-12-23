@@ -10,10 +10,16 @@ interface BlockReportFormProps {
   eventId: number
   /** 이미 신고한 차단이면 신고 ID. 새로고침 후에도 결과 표시 */
   reportId?: number | null
+  /** 신고 접수, 결정, 답변 공개로 상태가 바뀔 때 호출 */
+  onUpdate: (report: BlockReport) => void
+  /** 학생이 직접 결과를 확인했을 때 호출 */
+  onSeen: (report: BlockReport) => void
 }
 
-/** 차단된 답변이 잘못 막혔을 때 강사에게 검토 요청 */
-export function BlockReportForm({ eventId, reportId }: BlockReportFormProps) {
+const POLL_INTERVAL = 15_000
+
+/** 차단된 답변이 잘못 막혔을 때 관리자에게 검토 요청 */
+export function BlockReportForm({ eventId, reportId, onUpdate, onSeen }: BlockReportFormProps) {
   const [report, setReport] = useState<BlockReport | null>(null)
   const [alreadyReported, setAlreadyReported] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -32,11 +38,29 @@ export function BlockReportForm({ eventId, reportId }: BlockReportFormProps) {
     }
   }, [reportId])
 
+  useEffect(() => {
+    if (report) onUpdate(report)
+  }, [report, onUpdate])
+
+  // 결정 전이거나 시험이 끝나기를 기다리는 동안에만 새 결과 확인
+  const waitingId =
+    report && (!report.decision || report.decision.answer_status === 'AFTER_EXAM') ? report.id : null
+  useEffect(() => {
+    if (waitingId === null) return
+    const timer = setInterval(() => {
+      // 자동 확인은 실패해도 다음 차례에 다시 시도하므로 오류를 표시하지 않음
+      fetchBlockReport(waitingId).then(setReport, () => {})
+    }, POLL_INTERVAL)
+    return () => clearInterval(timer)
+  }, [waitingId])
+
   async function run(action: () => Promise<BlockReport>) {
     setPending(true)
     setError(null)
     try {
-      setReport(await action())
+      const result = await action()
+      setReport(result)
+      onSeen(result)
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setAlreadyReported(true)
       else setError(errorMessage(err))
@@ -68,7 +92,7 @@ export function BlockReportForm({ eventId, reportId }: BlockReportFormProps) {
       </>
     )
   }
-  if (alreadyReported) return <p className={styles.reportDone}>신고가 접수됐어요. 강사가 검토할 예정이에요.</p>
+  if (alreadyReported) return <p className={styles.reportDone}>신고가 접수됐어요. 관리자가 검토할 예정이에요.</p>
   if (reportId) return errorText || <p className={styles.reportDone}>신고 결과를 불러오고 있어요</p>
   if (!editing) {
     return (
