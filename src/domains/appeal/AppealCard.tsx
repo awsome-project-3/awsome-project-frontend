@@ -3,7 +3,7 @@ import { errorMessage } from '../../api/client'
 import { Button } from '../../components/Button'
 import { AppealStatusBadge } from './AppealStatusBadge'
 import { createAppeal } from './api'
-import { markAppealSeen } from './appealStorage'
+import { appealResultKey, markAppealSeen } from './appealStorage'
 import styles from './appealCard.module.css'
 import type { Appeal } from './types'
 
@@ -52,10 +52,11 @@ export function AppealCard({ answerId, appeal, onCreated, onRefresh }: AppealCar
   }
 
   const decision = appeal?.decision
-  const decidedId = decision ? appeal.id : null
+  const rejection = appeal?.correction_rejection
+  const resultKey = appeal ? appealResultKey(appeal) : null
   useEffect(() => {
-    if (decidedId !== null) markAppealSeen(decidedId)
-  }, [decidedId])
+    if (resultKey !== null) markAppealSeen(resultKey)
+  }, [resultKey])
 
   return (
     <section className={styles.card} aria-label="이의신청">
@@ -109,6 +110,12 @@ export function AppealCard({ answerId, appeal, onCreated, onRefresh }: AppealCar
                 <dd>{decision.reason}</dd>
               </>
             )}
+            {rejection && (
+              <>
+                <dt>관리자 거절 사유</dt>
+                <dd>{rejection.reason}</dd>
+              </>
+            )}
           </dl>
           <Progress decided={Boolean(decision)} />
           {!decision && (
@@ -119,7 +126,11 @@ export function AppealCard({ answerId, appeal, onCreated, onRefresh }: AppealCar
               </Button>
             </>
           )}
-          {decision?.corrected_label && <p>정답이 {decision.corrected_label}번으로 정정됐어요.</p>}
+          {rejection && <p>관리자가 최종 검토에서 정정을 거절해 원래 채점 결과로 돌아갔어요.</p>}
+          {appeal.status === 'WAITING_ADMIN_FIX' && (
+            <p>강사가 정답을 {decision?.corrected_label}번으로 정정 승인했어요. 관리자가 최종 확인하고 있어요.</p>
+          )}
+          {appeal.status === 'RESOLVED' && <p>정답이 {decision?.corrected_label}번으로 정정됐어요.</p>}
         </>
       )}
       {error && (

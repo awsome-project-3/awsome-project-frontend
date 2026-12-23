@@ -80,7 +80,7 @@ export function AppealDecisionForm({ review, onDecided }: AppealDecisionFormProp
               ? '기존 점수를 유지할까요? 결정은 바꿀 수 없어요.'
               : corrected?.is_correct
                 ? '정정을 승인할까요? 문항은 이미 고쳐졌고 신청한 학생의 점수만 바뀌어요. 결정은 바꿀 수 없어요.'
-                : `정답을 ${corrected?.label}번으로 정정할까요? 신청한 학생의 점수에 바로 반영되고 문항 수정은 관리자에게 요청돼요. 결정은 바꿀 수 없어요.`}
+                : `정답을 ${corrected?.label}번으로 정정할까요? 신청한 학생의 점수에 바로 반영되고, 관리자가 최종 확인해 문항을 고치거나 거절해요. 결정은 바꿀 수 없어요.`}
           </p>
           <div className={styles.actions}>
             <Button disabled={pending} onClick={() => setSelected(null)}>

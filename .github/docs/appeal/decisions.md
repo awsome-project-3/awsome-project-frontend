@@ -28,7 +28,8 @@
 | 강사 대시보드의 숫자는 이의신청 목록으로 계산 | 별도 집계 API 없이 이의신청 내역과 항상 일치 |
 | 정정할 정답의 기본값은 학생이 고른 답 | 이의신청은 대부분 자기 답이 맞다는 주장 |
 | 관리자 화면의 정답은 강사가 정한 선택지로 고정 | 정답 판단은 강사 담당. 관리자는 확인 후 해설만 수정 |
-| 관리자 화면에 강사가 결정한 모든 신청 표시 | 기존 점수 유지로 끝난 신청까지 결과를 한곳에서 확인 |
+| 관리자 화면에 강사가 결정한 모든 신청을 표로 표시. 상세는 오른쪽 패널 | 하네스 차단 기록과 같은 방식으로 결과를 한곳에서 확인 |
+| 관리자는 강사가 승인한 정정을 사유와 함께 거절 가능 | 최종 권한은 관리자. 거절하면 학생의 점수를 원래대로 되돌리고 학생과 강사에게 사유 표시 |
 | 결정과 정정은 한 번 더 확인 후 저장 | 저장한 뒤에는 되돌릴 수 없음 |
 | 강사 메뉴는 구현된 화면만 표시 | 홈, 이의신청 내역 |
 | 문항 정정은 관리자 메뉴의 콘텐츠 관리에 연결 | 문항은 학습 콘텐츠에 해당 |
@@ -40,4 +41,4 @@
 
 ## 사용 API
 
-`POST /api/appeals`, `GET /api/appeals/me`, `GET /api/appeals`, `POST /api/appeals/{appeal_id}/decisions`, `GET /api/appeals/corrections`, `POST /api/appeals/{appeal_id}/correction`
+`POST /api/appeals`, `GET /api/appeals/me`, `GET /api/appeals`, `POST /api/appeals/{appeal_id}/decisions`, `GET /api/appeals/corrections`, `POST /api/appeals/{appeal_id}/correction`, `POST /api/appeals/{appeal_id}/correction/rejection`

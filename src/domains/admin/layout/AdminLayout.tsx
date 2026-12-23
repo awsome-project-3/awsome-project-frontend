@@ -25,7 +25,7 @@ export function AdminLayout({ activeMenu, children }: AdminLayoutProps) {
       headerEnd={
         <div className={styles.headerEnd}>
           <span className={styles.modeChip}>운영자 모드</span>
-          <UserProfile name={user.nickname} roleLabel="관리자" href={homePath(user.role)} />
+          <UserProfile name={user.nickname} href={homePath(user.role)} />
           <Button onClick={() => void logout()}>로그아웃</Button>
         </div>
       }

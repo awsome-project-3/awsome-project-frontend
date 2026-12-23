@@ -15,6 +15,7 @@ export function summarize(decided: AppealReview[], now: number) {
   const count = (status: AppealStatus) => recent.filter((item) => item.status === status).length
   const waitingFix = count('WAITING_ADMIN_FIX')
   const fixed = count('RESOLVED')
+  const refused = count('ADMIN_REJECTED')
 
   return {
     today: times.filter((item) => seoulDate(item.decided) === seoulDate(now)).length,
@@ -22,7 +23,7 @@ export function summarize(decided: AppealReview[], now: number) {
     averageMs: times.length
       ? times.reduce((sum, item) => sum + item.decided - item.created, 0) / times.length
       : null,
-    /** 최근 7일 결과. 정정 승인은 문항 정정 대기와 완료의 합 */
-    recent: { approved: waitingFix + fixed, kept: count('REJECTED'), waitingFix, fixed },
+    /** 최근 7일 결과. 정정 승인은 문항 정정 대기, 완료, 거절의 합 */
+    recent: { approved: waitingFix + fixed + refused, kept: count('REJECTED'), waitingFix, fixed, refused },
   }
 }

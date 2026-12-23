@@ -5,11 +5,13 @@ import styles from './harnessRules.module.css'
 interface RulePanelProps {
   title: string
   onClose: () => void
+  /** 내용이 긴 화면에서 넓게 표시 */
+  wide?: boolean
   children: ReactNode
 }
 
 /** 화면 오른쪽에 열리는 패널. Esc 키로 닫기와 포커스 이동은 dialog가 처리 */
-export function RulePanel({ title, onClose, children }: RulePanelProps) {
+export function RulePanel({ title, onClose, wide = false, children }: RulePanelProps) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function RulePanel({ title, onClose, children }: RulePanelProps) {
   return (
     <dialog
       ref={dialog}
-      className={styles.panel}
+      className={wide ? `${styles.panel} ${styles.wide}` : styles.panel}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault()

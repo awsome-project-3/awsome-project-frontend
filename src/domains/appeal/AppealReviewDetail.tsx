@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Card } from '../../components/Card'
-import { AppealStatusBadge } from './AppealStatusBadge'
+import { DecisionBadge } from './AppealStatusBadge'
 import styles from './appealReview.module.css'
 import { formatDateTime } from './format'
 import type { AppealReview } from './types'
@@ -11,9 +11,9 @@ interface AppealReviewDetailProps {
   children?: ReactNode
 }
 
-/** 문제, 학생의 답과 사유, AI 의견, 강사 결정 */
+/** 문제, 학생의 답과 사유, AI 의견, 강사 결정, 관리자의 정정 거절 */
 export function AppealReviewDetail({ review, children }: AppealReviewDetailProps) {
-  const { decision } = review
+  const { decision, correction_rejection: rejection } = review
   return (
     <Card title="신청 내용">
       <p className={styles.stem}>{review.stem}</p>
@@ -40,10 +40,16 @@ export function AppealReviewDetail({ review, children }: AppealReviewDetailProps
           <>
             <dt>강사 결정 · {formatDateTime(decision.decided_at)}</dt>
             <dd className={styles.decision}>
-              <AppealStatusBadge appeal={review} />
+              <DecisionBadge decision={decision} />
               {decision.corrected_label && <strong>정정할 정답: {decision.corrected_label}번</strong>}
               <span>{decision.reason}</span>
             </dd>
+          </>
+        )}
+        {rejection && (
+          <>
+            <dt>관리자 정정 거절 · {formatDateTime(rejection.rejected_at)}</dt>
+            <dd>{rejection.reason}</dd>
           </>
         )}
       </dl>
