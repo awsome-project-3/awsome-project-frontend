@@ -79,3 +79,22 @@ export interface CourseProgress {
   completed_chapter_ids: number[]
   percent: number
 }
+
+/** 수강 신청한 강의와 진도율 */
+export interface Enrollment {
+  course_id: number
+  course_code: string
+  course_title: string
+  /** 수강 신청 시각(ISO 8601) */
+  enrolled_at: string
+  status: 'IN_PROGRESS' | 'COMPLETED'
+  completed_at: string | null
+  total_sections: number
+  completed_sections: number
+  percent: number
+}
+
+/** GET /api/enrollments/me 응답. 최근 신청 순 */
+export interface MyEnrollments {
+  items: Enrollment[]
+}
