@@ -30,8 +30,8 @@ export function MonitoringToolbar({
       <h1 className={styles.pageTitle}>시스템 상태</h1>
       <div className={styles.toolbarActions}>
         <SegmentedControl label="조회 기간" options={RANGE_OPTIONS} value={range} onChange={onRangeChange} />
-        <Button aria-pressed={autoRefresh} aria-label="30초마다 자동 새로고침" onClick={onToggleAutoRefresh}>
-          {autoRefresh ? '↻ 30초마다' : '자동 갱신 꺼짐'}
+        <Button aria-pressed={autoRefresh} aria-label="15초마다 자동 새로고침" onClick={onToggleAutoRefresh}>
+          {autoRefresh ? '↻ 15초마다' : '자동 갱신 꺼짐'}
         </Button>
         <ExternalLink variant="button" href={EXTERNAL_LINKS.grafana}>
           Grafana

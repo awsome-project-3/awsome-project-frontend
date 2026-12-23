@@ -1,20 +1,25 @@
 import { Card } from '../../../../components/Card'
-import { ExternalLink } from '../../../../components/ExternalLink'
-import { EXTERNAL_LINKS } from '../externalLinks'
-import { formatDuration } from '../format'
+import { formatDuration, NO_VALUE } from '../format'
 import styles from '../monitoring.module.css'
 import type { TutorTrace } from '../types'
 
 export function TutorTraceCard({ trace }: { trace: TutorTrace }) {
+  const total = trace.total_ms || 1
   const slowest = trace.spans.reduce<TutorTrace['spans'][number] | null>(
     (current, span) => (!current || span.duration_ms > current.duration_ms ? span : current),
     null,
   )
 
   return (
-    <Card title="AI 튜터 응답 구간" action={<ExternalLink href={EXTERNAL_LINKS.trace}>트레이스</ExternalLink>}>
+    <Card title="AI 튜터 응답 구간">
       <p className={styles.figure}>
-        <strong>{formatDuration(trace.total_ms)}</strong> p95 요청 1건 기준
+        {trace.total_ms === null ? (
+          trace.question_count === null ? NO_VALUE : '조회 기간에 튜터 질문이 없어요'
+        ) : (
+          <>
+            <strong>{formatDuration(trace.total_ms)}</strong> 질문 {trace.question_count}건의 평균
+          </>
+        )}
       </p>
       <ul className={styles.spanList}>
         {trace.spans.map((span, index) => {
@@ -29,8 +34,8 @@ export function TutorTraceCard({ trace }: { trace: TutorTrace }) {
                 <div
                   className={styles.spanFill}
                   style={{
-                    left: `${(offset / trace.total_ms) * 100}%`,
-                    width: `${(span.duration_ms / trace.total_ms) * 100}%`,
+                    left: `${(offset / total) * 100}%`,
+                    width: `${(span.duration_ms / total) * 100}%`,
                   }}
                 />
               </div>
@@ -40,7 +45,7 @@ export function TutorTraceCard({ trace }: { trace: TutorTrace }) {
       </ul>
       {slowest && (
         <p className={styles.caption}>
-          가장 오래 걸린 구간: {slowest.name} ({Math.round((slowest.duration_ms / trace.total_ms) * 100)}%)
+          가장 오래 걸린 구간: {slowest.name} ({Math.round((slowest.duration_ms / total) * 100)}%)
         </p>
       )}
     </Card>

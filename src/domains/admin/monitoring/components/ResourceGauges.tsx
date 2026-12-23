@@ -1,4 +1,5 @@
 import { Card } from '../../../../components/Card'
+import { NO_VALUE } from '../format'
 import styles from '../monitoring.module.css'
 import type { ResourceUsage } from '../types'
 
@@ -24,22 +25,23 @@ function describeUsage({ threshold_percent, detail, usage_text }: ResourceUsage,
 /** 기준값 미만은 파랑, 기준값 이상은 빨강으로 표시. */
 function Gauge({ resource }: { resource: ResourceUsage }) {
   const { label, percent, threshold_percent } = resource
-  const isOver = percent >= threshold_percent
+  const isOver = percent !== null && percent >= threshold_percent
   const note = describeUsage(resource, isOver)
-  const value = Math.min(1, Math.max(0, percent / 100))
+  const value = Math.min(1, Math.max(0, (percent ?? 0) / 100))
+  const text = percent === null ? NO_VALUE : `${percent}%`
   const threshold = threshold_percent / 100
 
   return (
     <li className={styles.gauge} data-over={isOver}>
-      <svg viewBox="0 0 210 100" role="img" aria-label={`${label} ${percent}%, ${note}`}>
+      <svg viewBox="0 0 210 100" role="img" aria-label={`${label} ${text}, ${note}`}>
         <path className={styles.gaugeTrack} d={arcTo(1)} />
-        <path className={styles.gaugeValue} d={arcTo(value)} />
+        {percent !== null && <path className={styles.gaugeValue} d={arcTo(value)} />}
         {isOver && (
           <path className={styles.gaugeTickGap} d={`M${pointAt(threshold, 54)}L${pointAt(threshold, 78)}`} />
         )}
         <path className={styles.gaugeTick} d={`M${pointAt(threshold, 56)}L${pointAt(threshold, 76)}`} />
         <text x={CENTER_X} y="80" textAnchor="middle">
-          {percent}%
+          {text}
         </text>
       </svg>
       <strong>{label}</strong>

@@ -197,11 +197,11 @@
   stroke-width: 2;
 }
 
-.metric:not([data-status='ok']) {
+.metric:is([data-status='delayed'], [data-status='down']) {
   border-color: var(--color-peach);
 }
 
-.metric:not([data-status='ok']) :is(.metricValue, .metricNote, .sparkline) {
+.metric:is([data-status='delayed'], [data-status='down']) :is(.metricValue, .metricNote, .sparkline) {
   color: var(--color-warning);
 }
 
@@ -215,21 +215,17 @@
   gap: 14px;
 }
 
-.scrollX {
-  overflow-x: auto;
-}
-
 .topology {
   position: relative;
-  width: 1050px;
-  height: 238px;
+  width: 100%;
+  height: 100%;
 }
 
 .topologyLines {
   position: absolute;
-  inset: -1px 0 auto;
-  width: 1050px;
-  height: 238px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .topologyLines rect {
@@ -238,20 +234,67 @@
   stroke-dasharray: 5 4;
 }
 
-.topologyLines > path {
-  fill: none;
-  stroke: var(--color-placeholder);
-  stroke-width: 1.5;
+.topologyLines .podGroup {
+  fill: var(--color-white);
+  stroke: var(--color-border);
+  stroke-dasharray: none;
 }
 
-.topologyLines marker path {
-  fill: var(--color-placeholder);
+/* 요청이 가는 방향으로 점선이 흐름. 장애나 값 없음이면 멈춤 */
+.connection {
+  color: var(--color-info);
+}
+
+.connection > path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-dasharray: 7 5;
+  animation: topology-flow 0.7s linear infinite;
+}
+
+.connection marker path {
+  fill: currentColor;
+}
+
+.connection[data-status='delayed'] {
+  color: var(--color-warning);
+}
+
+.connection[data-status='delayed'] > path {
+  animation-duration: 1.8s;
+}
+
+.connection[data-status='down'] {
+  color: var(--color-error);
+}
+
+.connection[data-status='unknown'] {
+  color: var(--color-placeholder);
+}
+
+.connection:is([data-status='down'], [data-status='unknown']) > path {
+  animation: none;
+}
+
+@keyframes topology-flow {
+  from {
+    stroke-dashoffset: 12;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection > path {
+    animation: none;
+  }
 }
 
 .clusterLabel {
   position: absolute;
-  top: 10px;
-  left: 410px;
   color: var(--color-text-sub);
   font-size: 12px;
   font-weight: 700;
@@ -262,7 +305,6 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  height: 54px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -280,6 +322,10 @@
 .node[data-status='down'] {
   border-color: var(--color-error);
   color: var(--color-error);
+}
+
+.node[data-status='unknown'] {
+  color: var(--color-text-sub);
 }
 
 .nodeName {
@@ -306,7 +352,18 @@
   background: var(--color-error);
 }
 
+.node[data-status='unknown'] .nodeDot {
+  background: var(--color-placeholder);
+}
+
+.updatedAt {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
 .nodeDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
 }
 
@@ -526,8 +583,8 @@
   color: var(--color-warning);
 }
 
-.deploymentState strong[data-tone='error'] {
-  color: var(--color-error);
+.deploymentState strong[data-tone='neutral'] {
+  color: var(--color-text-sub);
 }
 
 /* AWS 서비스 */
@@ -650,24 +707,6 @@
   background: var(--color-tangerine);
 }
 
-.suggestion {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  color: var(--color-navy);
-  background: var(--color-surface);
-  font-size: 12px;
-}
-
-.suggestion strong {
-  font-size: 13px;
-}
-
-.suggestion p {
-  color: var(--color-text-sub);
-}
-
 /* 알림 이력 */
 .eventList {
   display: grid;
@@ -690,10 +729,6 @@
 .eventList strong {
   color: var(--color-navy);
   font-size: 13px;
-}
-
-.eventList [data-issue='true'] {
-  color: var(--color-warning);
 }
 
 @media (max-width: 1100px) {

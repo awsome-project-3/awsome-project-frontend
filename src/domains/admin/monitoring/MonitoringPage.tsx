@@ -21,6 +21,8 @@ import { useMonitoring } from './useMonitoring'
 export function MonitoringPage() {
   const monitoring = useMonitoring()
   const { data, error, reload } = monitoring
+  const api = data?.cluster.workloads.find((workload) => workload.name.startsWith('api'))
+  const apiPods = api ? `${api.ready_pods}/${api.desired_pods}` : null
 
   return (
     <AdminLayout activeMenu="monitoring">
@@ -43,11 +45,6 @@ export function MonitoringPage() {
           </div>
         )}
 
-        {error === 'acknowledge' && (
-          <div className={styles.errorNotice} role="alert">
-            확인 처리를 저장하지 못했어요. 다시 눌러 주세요.
-          </div>
-        )}
 
         {!data && !error && (
           <p className={styles.loading} role="status">
@@ -61,11 +58,11 @@ export function MonitoringPage() {
               <SummaryBanner
                 summary={data.summary}
                 acknowledged={monitoring.acknowledged}
-                onAcknowledge={() => void monitoring.acknowledge()}
+                onAcknowledge={monitoring.acknowledge}
               />
             )}
             <KeyMetrics metrics={data.key_metrics} />
-            <ServiceTopology nodes={data.topology} />
+            <ServiceTopology nodes={data.topology} apiPods={apiPods} updatedAt={data.generated_at} />
             <div className={styles.columns3}>
               {data.trends.map((trend) => (
                 <TrendChart key={trend.key} trend={trend} />
@@ -83,7 +80,7 @@ export function MonitoringPage() {
             <div className={styles.columns3}>
               <LlmCostCard cost={data.llm_cost} now={data.generated_at} />
               <ModelUsageCard models={data.model_usage} requestCount={data.model_request_count} />
-              <HarnessChart harness={data.harness} />
+              <HarnessChart rules={data.harness_rules} />
             </div>
             <div className={styles.columnsWide}>
               <AlarmTable alarms={data.alarms} />

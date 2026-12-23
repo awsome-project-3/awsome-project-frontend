@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { Card } from '../../../../components/Card'
 import { Tag } from '../../../../components/Tag'
-import { formatTime } from '../format'
+import { formatTime, NO_VALUE } from '../format'
 import styles from '../monitoring.module.css'
 import type { Trend } from '../types'
 
@@ -12,13 +12,40 @@ const PLOT_TOP = 6
 const PLOT_BOTTOM = 124
 const SERIES_COLORS = ['var(--color-info)', 'var(--color-success)']
 
+/** 가장 큰 값과 기준값을 담는 축. 눈금은 1, 2, 5 단위. */
+function getTicks(values: number[], threshold: number | null) {
+  const max = Math.max(1, (threshold ?? 0) * 1.2, ...values)
+  const unit = 10 ** Math.floor(Math.log10(max / 3))
+  const step = ([1, 2, 5, 10].find((size) => size * unit * 3 >= max) ?? 10) * unit
+  return [0, 1, 2, 3].map((index) => Number((index * step).toPrecision(3)))
+}
+
+/** 값이 없는 시점에서 선을 끊음. */
+function toSegments(values: (number | null)[]) {
+  const segments: { index: number; value: number }[][] = []
+  values.forEach((value, index) => {
+    if (value === null) return
+    const last = segments.at(-1)
+    if (last?.at(-1)?.index === index - 1) last.push({ index, value })
+    else segments.push([{ index, value }])
+  })
+  return segments
+}
+
 export function TrendChart({ trend }: { trend: Trend }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const lastIndex = Math.max(1, (trend.series[0]?.values.length ?? 0) - 1)
   const valueUnit = trend.value_unit ?? trend.unit
 
+  const ticks = getTicks(
+    trend.series.flatMap(({ values }) => values.filter((value) => value !== null)),
+    trend.threshold,
+  )
+  const axisMax = ticks[ticks.length - 1]
+  const toText = (value: number | null | undefined) => (value == null ? NO_VALUE : `${value}${valueUnit}`)
+
   const toX = (index: number) => PLOT_LEFT + (index * (PLOT_RIGHT - PLOT_LEFT)) / lastIndex
-  const toY = (value: number) => PLOT_BOTTOM - (value / trend.axis_max) * (PLOT_BOTTOM - PLOT_TOP)
+  const toY = (value: number) => PLOT_BOTTOM - (value / axisMax) * (PLOT_BOTTOM - PLOT_TOP)
   const start = Date.parse(trend.started_at)
   const duration = Date.parse(trend.ended_at) - start
   const timeAt = (ratio: number) => formatTime(new Date(start + duration * ratio).toISOString())
@@ -32,7 +59,7 @@ export function TrendChart({ trend }: { trend: Trend }) {
 
   // 그래프 위에 포인터가 있으면 해당 시점, 없으면 마지막 값을 범례에 표시.
   const shownIndex = activeIndex ?? lastIndex
-  const shownValues = trend.series.map(({ name, values }) => `${name} ${values[shownIndex]}${valueUnit}`)
+  const shownValues = trend.series.map(({ name, values }) => `${name} ${toText(values[shownIndex])}`)
 
   return (
     <Card title={trend.title} action={<Tag>{trend.source}</Tag>}>
@@ -42,8 +69,7 @@ export function TrendChart({ trend }: { trend: Trend }) {
             <span className={styles.legendLine} style={{ background: SERIES_COLORS[index] }} aria-hidden="true" />
             {series.name}
             <strong>
-              {series.values[shownIndex]}
-              {valueUnit}
+              {toText(series.values[shownIndex])}
             </strong>
           </span>
         ))}
@@ -58,7 +84,7 @@ export function TrendChart({ trend }: { trend: Trend }) {
         onPointerLeave={() => setActiveIndex(null)}
       >
         <rect width={WIDTH} height="152" fill="transparent" />
-        {trend.axis_ticks.map((tick) => (
+        {ticks.map((tick) => (
           <g key={tick}>
             <line className={styles.gridLine} x1={PLOT_LEFT} x2={WIDTH} y1={toY(tick)} y2={toY(tick)} />
             <text className={styles.axisText} x={PLOT_LEFT - 8} y={toY(tick) + 4} textAnchor="end">
@@ -87,12 +113,25 @@ export function TrendChart({ trend }: { trend: Trend }) {
         )}
         {trend.series.map((series, index) => (
           <g key={series.name}>
-            <polyline
-              className={styles.chartLine}
-              stroke={SERIES_COLORS[index]}
-              points={series.values.map((value, i) => `${toX(i).toFixed(1)},${toY(value).toFixed(1)}`).join(' ')}
-            />
-            {series.values.length > 0 && (
+            {toSegments(series.values).map((points) =>
+              points.length === 1 ? (
+                <circle
+                  key={points[0].index}
+                  cx={toX(points[0].index)}
+                  cy={toY(points[0].value)}
+                  r="2"
+                  fill={SERIES_COLORS[index]}
+                />
+              ) : (
+                <polyline
+                  key={points[0].index}
+                  className={styles.chartLine}
+                  stroke={SERIES_COLORS[index]}
+                  points={points.map((point) => `${toX(point.index).toFixed(1)},${toY(point.value).toFixed(1)}`).join(' ')}
+                />
+              ),
+            )}
+            {series.values[shownIndex] != null && (
               <circle
                 className={styles.chartPoint}
                 cx={toX(shownIndex)}
