@@ -40,6 +40,9 @@ export function ExamListPage() {
               <p className={styles.muted}>
                 {exam.question_count}문항 · {exam.time_limit_min}분 · 합격 기준 정답률 72%
               </p>
+              {!exam.course_completed && !exam.in_progress_session_id && (
+                <p className={styles.muted}>강의를 모두 수강하면 응시할 수 있어요.</p>
+              )}
               {exam.last_result && (
                 <p className={styles.lastResult}>
                   최근 결과 {exam.last_result.score}점{' '}
@@ -64,6 +67,11 @@ export function ExamListPage() {
                 <Link className={styles.linkPrimary} to={`/exam-sessions/${exam.in_progress_session_id}`}>
                   이어서 응시하기
                 </Link>
+              ) : !exam.course_completed ? (
+                // 서버도 수강 완료 전 응시 시작을 막음(403 EXAM_COURSE_NOT_COMPLETED)
+                <span className={styles.linkDisabled} aria-disabled="true">
+                  응시하기
+                </span>
               ) : (
                 <Link className={styles.linkPrimary} to={`/exams/${exam.exam_id}/start`}>
                   {/* 이전 결과가 있으면 새 세션으로 다시 푸는 것임을 알림 */}

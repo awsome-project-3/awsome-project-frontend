@@ -21,6 +21,8 @@ export interface ExamListItem {
   title: string
   question_count: number
   time_limit_min: number
+  /** 강의를 모두 수강했는지. false면 응시 시작 API가 403 EXAM_COURSE_NOT_COMPLETED */
+  course_completed: boolean
   in_progress_session_id: string | null
   last_result: LastResult | null
 }
