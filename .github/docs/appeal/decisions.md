@@ -6,7 +6,7 @@
 | --- | --- |
 | 대상 역할 | 수강생(`STUDENT`), 강사(`INSTRUCTOR`), 관리자(`ADMIN`) |
 | 코드 위치 | `src/domains/appeal/` (신청 카드, 내역, 검토 공통 UI), `src/domains/instructor/`, `src/domains/admin/question-corrections/` |
-| 경로 | `/practice` 이의신청 내역, `/practice/sets/:setId` 오른쪽 신청 카드, `/instructor`, `/instructor/appeals`, `/admin/question-corrections` |
+| 경로 | `/appeals` 이의신청 내역, `/practice/sets/:setId` 오른쪽 신청 카드, `/instructor`, `/instructor/appeals`, `/admin/question-corrections` |
 | 최종 수정 | 2026-12-23 |
 
 ## 결정
@@ -15,7 +15,7 @@
 | --- | --- |
 | 답을 제출한 문제에만 신청 카드 표시 | 채점 결과가 있어야 신청 가능 |
 | 문제마다 한 번만 신청 | 백엔드 규칙. 신청 전에 화면에서 안내 |
-| 새 결과는 AI가 질문하기 첫 화면의 이의신청 내역에 표시 | 신청한 문제에 다시 들어가지 않아도 결과 확인 가능 |
+| 이의신청 내역은 왼쪽 메뉴의 별도 화면. 새 결과를 먼저 표시 | 단원 선택과 섞이지 않고, 신청한 문제에 다시 들어가지 않아도 결과 확인 가능 |
 | 내역을 누르면 `?question=` 주소로 신청한 문제 표시 | 문제, 정정된 점수, 결정 사유를 한 화면에서 확인 |
 | 확인한 결과는 브라우저에 보관 | 서버에 읽음 기록이 없음. 다른 기기에서는 새 결과로 다시 표시 |
 | 풀이 화면에서는 `결과 확인` 버튼으로 조회 | 실시간 알림 없음. 점수도 함께 새로 조회 |
@@ -28,6 +28,9 @@
 | 강사 대시보드의 숫자는 이의신청 목록으로 계산 | 별도 집계 API 없이 이의신청 내역과 항상 일치 |
 | 정정할 정답의 기본값은 학생이 고른 답 | 이의신청은 대부분 자기 답이 맞다는 주장 |
 | 관리자 화면의 정답은 강사가 정한 선택지로 고정 | 정답 판단은 강사 담당. 관리자는 확인 후 해설만 수정 |
+| 관리자 화면에 강사가 결정한 모든 신청을 표로 표시. 상세는 `?id=` 주소로 같은 화면에서 전환 | 결과를 한곳에서 확인하고, 긴 신청 내용과 해설 입력을 넓게 표시 |
+| 관리자는 강사가 승인한 정정을 사유와 함께 거절 가능 | 최종 권한은 관리자. 거절하면 문항과 점수를 유지하고 학생과 강사에게 사유 표시 |
+| 학생에게는 강사 승인 후 `관리자 확인 중`으로 표시. 최종 결과만 새 결과로 알림 | 점수는 관리자가 승인한 뒤 반영되므로 확정 전 결과로 오해하지 않도록 구분 |
 | 결정과 정정은 한 번 더 확인 후 저장 | 저장한 뒤에는 되돌릴 수 없음 |
 | 강사 메뉴는 구현된 화면만 표시 | 홈, 이의신청 내역 |
 | 문항 정정은 관리자 메뉴의 콘텐츠 관리에 연결 | 문항은 학습 콘텐츠에 해당 |
@@ -39,4 +42,4 @@
 
 ## 사용 API
 
-`POST /api/appeals`, `GET /api/appeals/me`, `GET /api/appeals`, `POST /api/appeals/{appeal_id}/decisions`, `GET /api/appeals/corrections`, `POST /api/appeals/{appeal_id}/correction`
+`POST /api/appeals`, `GET /api/appeals/me`, `GET /api/appeals`, `POST /api/appeals/{appeal_id}/decisions`, `GET /api/appeals/corrections`, `POST /api/appeals/{appeal_id}/correction`, `POST /api/appeals/{appeal_id}/correction/rejection`

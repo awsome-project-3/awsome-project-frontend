@@ -1,9 +1,13 @@
 import { apiRequest } from '../../api/client'
-import type { PracticeSet } from './types'
+import type { PracticeSet, PracticeSetSummary } from './types'
 
 /** 단원의 문제 풀이 시작. 풀던 문제가 있으면 그 풀이를 반환 */
 export function startPracticeSet(chapterId: number): Promise<PracticeSet> {
   return apiRequest('/practice-sets', { method: 'POST', body: { chapter_id: chapterId } })
+}
+
+export function fetchLatestPracticeSets(signal?: AbortSignal): Promise<PracticeSetSummary[]> {
+  return apiRequest('/practice-sets', { signal })
 }
 
 export function fetchPracticeSet(setId: number, signal?: AbortSignal): Promise<PracticeSet> {

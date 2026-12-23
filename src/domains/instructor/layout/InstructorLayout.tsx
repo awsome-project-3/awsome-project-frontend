@@ -14,7 +14,7 @@ const MENU = [
   { path: '/instructor/appeals', label: '이의신청 내역' },
 ]
 
-/** 강사 화면 공통 틀. 서비스 공통 헤더에 운영자 표시와 왼쪽 메뉴를 추가 */
+/** 강사 화면 공통 틀. 서비스 공통 헤더에 강사 모드 표시와 왼쪽 메뉴를 추가 */
 export function InstructorLayout({ children }: { children: ReactNode }) {
   const user = useCurrentUser()
   const { logout } = useAuth()
@@ -24,8 +24,8 @@ export function InstructorLayout({ children }: { children: ReactNode }) {
       width="wide"
       headerEnd={
         <div className={styles.headerEnd}>
-          <span className={styles.modeChip}>운영자 모드</span>
-          <UserProfile name={user.nickname} roleLabel="강사" href={homePath(user.role)} />
+          <span className={styles.modeChip}>강사 모드</span>
+          <UserProfile name={user.nickname} href={homePath(user.role)} />
           <Button onClick={() => void logout()}>로그아웃</Button>
         </div>
       }

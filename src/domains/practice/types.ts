@@ -34,6 +34,15 @@ export interface PracticeQuestion {
   answer: PracticeAnswer | null
 }
 
+/** GET /api/practice-sets 항목. 단원마다 가장 최근에 끝낸 풀이와 푸는 중인 풀이 */
+export interface PracticeSetSummary {
+  id: number
+  chapter_id: number
+  total: number
+  correct_count: number
+  finished_at: string | null
+}
+
 /** POST /api/practice-sets, GET /api/practice-sets/{id}, POST /api/practice-sets/{id}/answers 응답 */
 export interface PracticeSet {
   id: number

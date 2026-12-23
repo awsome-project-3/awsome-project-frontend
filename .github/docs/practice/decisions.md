@@ -22,6 +22,8 @@
 | 풀이 번호를 주소에 포함 | 새로고침해도 답하지 않은 첫 문제부터 이어서 풀이 |
 | 채점 결과는 서버 응답으로만 갱신 | 화면에서 정답을 계산하지 않아 DB 기록과 항상 일치 |
 | 수강 강의는 `GET /api/enrollments/me`로 조회 | 환경 변수의 강의 ID 대신 실제 수강 기록 사용 |
+| 답을 제출해야 다음 문제로 이동 | 문제를 건너뛰지 않고 순서대로 풀이. 채점 현황에서도 아직 풀지 않은 뒤 문제는 선택 불가 |
+| 재응시 횟수 제한 없음 | 단원 선택 화면에는 가장 최근 결과만 표시하고 `재응시하기`로 새로 시작. 푸는 중이면 `이어서 풀기` |
 
 ## 사용 API
 
@@ -29,5 +31,6 @@
 | --- | --- |
 | 단원 목록·완료 여부 | `GET /api/enrollments/me`, `GET /api/courses/{course_id}/chapters`, `GET /api/courses/{course_id}/progress` |
 | 풀이 시작·이어서 풀기 | `POST /api/practice-sets` |
+| 단원별 최근 결과 | `GET /api/practice-sets` |
 | 풀이 조회 | `GET /api/practice-sets/{set_id}` |
 | 답 제출 | `POST /api/practice-sets/{set_id}/answers` |

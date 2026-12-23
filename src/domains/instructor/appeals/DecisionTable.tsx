@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { DataTable } from '../../../components/DataTable'
-import { AppealStatusBadge } from '../../appeal/AppealStatusBadge'
+import { DecisionBadge } from '../../appeal/AppealStatusBadge'
 import styles from '../../appeal/appealReview.module.css'
 import { formatDateTime } from '../../appeal/format'
 import type { AppealReview, AppealStatus } from '../../appeal/types'
@@ -9,6 +9,7 @@ import type { AppealReview, AppealStatus } from '../../appeal/types'
 const CORRECTION_LABELS: Partial<Record<AppealStatus, string>> = {
   WAITING_ADMIN_FIX: '관리자 대기',
   RESOLVED: '완료',
+  ADMIN_REJECTED: '관리자 거절',
 }
 
 /** 결정한 이의신청. 최근 결정 먼저 */
@@ -23,7 +24,7 @@ export function DecisionTable({ label, reviews }: { label: string; reviews: Appe
         { key: 'time', header: '처리 시각', render: (r) => r.decision && formatDateTime(r.decision.decided_at) },
         { key: 'stem', header: '문항', width: '30%', render: (r) => <span className={styles.cellText}>{r.stem}</span> },
         { key: 'student', header: '학생', render: (r) => r.student_name },
-        { key: 'decision', header: '결정', render: (r) => <AppealStatusBadge appeal={r} /> },
+        { key: 'decision', header: '결정', render: (r) => r.decision && <DecisionBadge decision={r.decision} /> },
         {
           key: 'reason',
           header: '사유',

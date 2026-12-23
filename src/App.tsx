@@ -4,6 +4,7 @@ import { HarnessRulesPage } from './domains/admin/harness-rules/HarnessRulesPage
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
 import { QuestionCorrectionsPage } from './domains/admin/question-corrections/QuestionCorrectionsPage'
 import { YoloPage } from './domains/admin/yolo/YoloPage'
+import { AppealHistoryPage } from './domains/appeal/AppealHistoryPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
@@ -76,6 +77,14 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <PracticeSetPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/appeals"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <AppealHistoryPage />
               </RequireAuth>
             }
           />

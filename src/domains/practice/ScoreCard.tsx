@@ -22,6 +22,8 @@ function resultClass({ answer }: PracticeQuestion) {
 
 /** 문제별 채점 결과와 지금 보는 문제의 기준 문서 */
 export function ScoreCard({ set, current, disabled, onSelect }: ScoreCardProps) {
+  // 답을 제출한 문제와 아직 답하지 않은 첫 문제까지만 이동 가능
+  const firstUnanswered = set.questions.findIndex((question) => question.answer === null)
   const sources = set.questions[current].answer?.sources ?? null
 
   return (
@@ -40,7 +42,7 @@ export function ScoreCard({ set, current, disabled, onSelect }: ScoreCardProps) 
               type="button"
               className={styles.result}
               aria-current={index === current}
-              disabled={disabled}
+              disabled={disabled || (firstUnanswered !== -1 && index > firstUnanswered)}
               onClick={() => onSelect(index)}
             >
               <span className={styles.resultStem}>

@@ -65,7 +65,8 @@ export function StudyHomePage() {
 | 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험 카드는 `/exams` 링크, AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
 | 3 | 성적 보기 | `scores` | 준비 중 |
-| 4 | AI 질문 | `ai-question` | 준비 중 |
+| 4 | AI 질문 | `ai-question` | 구현. `/practice`, [AI가 질문하기 결정 사항](../practice/decisions.md) 참조 |
+| - | 이의신청 내역 | `appeals` | 구현. `/appeals`, [이의신청 결정 사항](../appeal/decisions.md) 참조 |
 | 5 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 6 | 내 정보 | `my-info` | 준비 중 |
 

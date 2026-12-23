@@ -3,20 +3,21 @@ import { errorMessage } from '../../../api/client'
 import { Button } from '../../../components/Button'
 import styles from '../../appeal/appealReview.module.css'
 import type { AppealReview } from '../../appeal/types'
-import { correctQuestion } from './api'
+import { correctQuestion, rejectCorrection } from './api'
 
 interface CorrectionFormProps {
   review: AppealReview
-  onCorrected: () => void
+  onDone: () => void
 }
 
-/** 정답은 강사가 정한 선택지로 고정하고 해설만 수정. 저장 전에 한 번 더 확인 */
-export function CorrectionForm({ review, onCorrected }: CorrectionFormProps) {
+/** 강사가 승인한 정정의 최종 승인과 거절. 정답은 강사가 정한 선택지로 고정하고 해설만 수정 */
+export function CorrectionForm({ review, onDone }: CorrectionFormProps) {
   const { options, decision } = review
   const [explanations, setExplanations] = useState<Record<number, string>>(() =>
     Object.fromEntries(options.map((option) => [option.id, option.explanation ?? ''])),
   )
-  const [confirming, setConfirming] = useState(false)
+  const [reason, setReason] = useState('')
+  const [selected, setSelected] = useState<'APPROVE' | 'REJECT' | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const current = options.find((option) => option.is_correct)
@@ -26,11 +27,15 @@ export function CorrectionForm({ review, onCorrected }: CorrectionFormProps) {
     setPending(true)
     setError(null)
     try {
-      await correctQuestion(
-        review.id,
-        options.map((option) => ({ option_id: option.id, explanation: explanations[option.id].trim() })),
-      )
-      onCorrected()
+      if (selected === 'REJECT') {
+        await rejectCorrection(review.id, reason.trim())
+      } else {
+        await correctQuestion(
+          review.id,
+          options.map((option) => ({ option_id: option.id, explanation: explanations[option.id].trim() })),
+        )
+      }
+      onDone()
     } catch (err) {
       setError(errorMessage(err))
       setPending(false)
@@ -49,7 +54,7 @@ export function CorrectionForm({ review, onCorrected }: CorrectionFormProps) {
           <textarea
             rows={2}
             maxLength={1000}
-            disabled={pending || confirming}
+            disabled={selected !== null}
             value={explanations[option.id]}
             onChange={(event) => setExplanations((prev) => ({ ...prev, [option.id]: event.target.value }))}
           />
@@ -60,22 +65,44 @@ export function CorrectionForm({ review, onCorrected }: CorrectionFormProps) {
           {error}
         </p>
       )}
-      {confirming ? (
+      {selected ? (
         <div className={styles.confirm}>
-          <p role="status">문항을 정정할까요? 이후에 푸는 모든 학생에게 새 정답과 해설이 보여요.</p>
+          {selected === 'REJECT' && (
+            <label>
+              거절 사유 (필수, 학생과 강사에게 보여요)
+              <textarea
+                rows={3}
+                maxLength={500}
+                disabled={pending}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </label>
+          )}
+          <p role="status">
+            {selected === 'REJECT'
+              ? '정정을 거절할까요? 문항과 학생의 점수는 그대로 유지돼요. 결정은 바꿀 수 없어요.'
+              : '정정을 승인할까요? 신청한 학생의 점수에 새 정답이 반영되고, 이후에 푸는 모든 학생에게 새 정답과 해설이 보여요.'}{' '}
+            같은 문항에 같은 정정을 기다리는 신청도 함께 처리돼요.
+          </p>
           <div className={styles.actions}>
-            <Button disabled={pending} onClick={() => setConfirming(false)}>
+            <Button disabled={pending} onClick={() => setSelected(null)}>
               취소
             </Button>
-            <Button variant="primary" disabled={pending} onClick={() => void save()}>
-              {pending ? '저장 중' : '확정'}
+            <Button
+              variant="primary"
+              disabled={pending || (selected === 'REJECT' && !reason.trim())}
+              onClick={() => void save()}
+            >
+              {pending ? '저장 중' : selected === 'REJECT' ? '거절 확정' : '승인 확정'}
             </Button>
           </div>
         </div>
       ) : (
         <div className={styles.actions}>
-          <Button variant="primary" disabled={!filled} onClick={() => setConfirming(true)}>
-            문항 정정
+          <Button onClick={() => setSelected('REJECT')}>정정 거절</Button>
+          <Button variant="primary" disabled={!filled} onClick={() => setSelected('APPROVE')}>
+            정정 승인
           </Button>
         </div>
       )}

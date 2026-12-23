@@ -24,7 +24,7 @@ export function StudyLayout({ activeMenu, children }: StudyLayoutProps) {
   return (
     <SiteLayout
       width="wide"
-      logoTo="/courses"
+      logoTo="/home"
       headerMenu={
         <nav aria-label="주요 메뉴">
           <NavLink to="/courses" className={styles.headerLink}>
