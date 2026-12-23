@@ -32,8 +32,8 @@
 
 | **브랜치** | **역할** |
 | --- | --- |
-| `main` | 배포 가능한 안정 버전 관리 |
-| `develop` | 개발 중인 기능을 통합하는 브랜치 |
+| `main` | 단계별 완료 버전 기록 |
+| `develop` | 기능 통합 브랜치. 병합 시 서비스 주소에 자동 배포 |
 | `feature/기능명` | 개별 기능을 개발하는 브랜치 |
 
 - 브랜치 이름 형식 `feature/기능명-세부기능명`
@@ -65,6 +65,20 @@ fix: 로그인 토큰 만료 오류 수정
 refactor: 공통 폼 컴포넌트 정리
 docs: API 명세서 업데이트
 ```
+
+### 자동 검사와 배포
+
+| 상황 | 동작 |
+| --- | --- |
+| `develop`, `main` 대상 PR 생성·수정 | `verify` 검사 자동 실행 (lint, 타입 체크, 빌드) |
+| `develop` 병합 | 서비스 주소에 자동 배포 |
+
+- `verify` 검사 통과 후 병합
+- 병합 즉시 서비스에 반영되므로 화면 확인을 마친 변경만 병합
+- 배포 후 문제 발생 시 해당 PR을 Revert해 병합
+- `VITE_*` 값은 빌드 결과에 공개되므로 비밀값 사용 금지
+- `.github/workflows` 수정이 필요하면 인프라 담당에게 요청
+- 상세 내용은 [인프라 저장소 문서](https://github.com/awsome-project-3/awsome-project-infra/blob/develop/docs/handoff/frontend/ci-and-deploy.md) 참조
 
 ## 코드 컨벤션
 
