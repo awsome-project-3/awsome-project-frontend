@@ -8,7 +8,7 @@
 | 코드 위치 | `src/domains/study/` |
 | 경로 | `/home` (홈, 대시보드), `/study` (학습하기), `/study/courses/:courseId/sections/:sectionId` (학습 진행) |
 | 디자인 | Figma 학습하기 홈 · 학습 진행 시안 |
-| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 목록·모의시험·AI 문제 출제는 미구현 |
+| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 신청·AI 문제 출제는 미구현. 모의시험은 [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 관련 도메인 | AI 튜터 패널은 `src/domains/tutor/`. [AI 튜터 결정 사항](../tutor/decisions.md) 참조 |
 | 최종 수정 | 2026-12-22 |
 
@@ -62,11 +62,11 @@ export function StudyHomePage() {
 
 | 순서 | 메뉴 | `activeMenu` | 상태 |
 | --- | --- | --- | --- |
-| 1 | 홈 | `home` | 구현. 내 정보·진도는 첫 번째 강의 기준, 모의시험·AI 질문 카드는 준비 중 안내 |
+| 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험 카드는 `/exams` 링크, AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
 | 3 | 성적 보기 | `scores` | 준비 중 |
 | 4 | AI 질문 | `ai-question` | 준비 중 |
-| 5 | 모의시험 | `mock-exam` | 준비 중 |
+| 5 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 6 | 내 정보 | `my-info` | 준비 중 |
 
 ## 2. 데이터 흐름
@@ -93,6 +93,7 @@ sequenceDiagram
 
 | 함수 | 파일 | 역할 |
 | --- | --- | --- |
+| `useMyEnrollments()` | `useMyEnrollments.ts` | 내 수강 목록 조회. 홈과 학습하기에서 사용 |
 | `useStudyProgress()` | `useStudyProgress.ts` | 진도 조회, 섹션 완료 기록, 마지막 학습 위치 |
 | `accessibleSectionIds()` | `courseProgress.ts` | 열 수 있는 섹션 계산. 백엔드 learning 규칙과 같음 |
 | `resumeSection()` | `courseProgress.ts` | 홈 카드에서 이어서 학습할 섹션 선택 |
@@ -129,6 +130,7 @@ stateDiagram-v2
 
 | 메서드 | 경로 | 호출 위치 | 용도 |
 | --- | --- | --- | --- |
+| `GET` | `/api/enrollments/me` | `api.ts` | 홈·학습하기에 표시할 강의 목록(최근 신청 순), 수료 여부 |
 | `GET` | `/api/courses/{course_id}/chapters` | `api.ts` | 홈 강의 카드, 목차, 상단 경로 |
 | `GET` | `/api/sections/{section_id}/content` | `api.ts` | 섹션 본문. `figures`를 본문 mermaid 블록 순서대로 연결 |
 | `GET` | `/api/courses/{course_id}/progress` | `api.ts` | 진도율, 완료 표시, 섹션 잠금 |
@@ -143,6 +145,7 @@ stateDiagram-v2
 | content·learning API는 `study/api.ts`에 배치 | 개별 엔드포인트는 도메인 `api.ts` 규칙 |
 | AI 튜터는 `domains/tutor/`로 분리 | 다른 팀원 담당. 학습하기 코드를 건드리지 않고 수정할 수 있도록 함 |
 | 마크다운·mermaid 렌더는 `src/components/MarkdownContent` | 학습 본문과 튜터 답변이 함께 사용 |
+| 표시할 강의는 내 수강 목록 API로 결정 | 수강 신청한 강의만 표시. 강의 ID를 환경 변수로 고정하던 `VITE_STUDY_COURSE_IDS` 삭제 |
 | 섹션 완료·진도는 백엔드 진도 API로 DB에 저장 | 기기를 바꿔도 진도 유지. 기존 `localStorage` 완료 기록은 옮기지 않음 |
 | 섹션 잠금은 프론트에서도 계산 | 완료 직후 목차를 다시 조회하지 않고 바로 갱신. 최종 판단은 본문 API의 403 |
 | 학습 진행 화면은 왼쪽 메뉴 없이 3열 | 목차·본문·튜터를 한 화면에 두기 위함 |
@@ -166,9 +169,7 @@ stateDiagram-v2
 
 | 필요한 기능 | 임시 처리 | API가 생기면 교체할 위치 |
 | --- | --- | --- |
-| 수강 중인 강의 목록 | 환경 변수 `VITE_STUDY_COURSE_IDS`(쉼표 구분, 기본 `1`)의 강의를 조회. `CONTENT_NOT_ENROLLED`인 강의는 숨김 | `studyStorage.ts`의 `studyCourseIds()` |
 | 마지막 학습 위치 | 브라우저 `localStorage`에 마지막으로 연 섹션 ID 저장 | `useStudyProgress.ts` |
-| 단원 모의시험 | 버튼 비활성 | `StudySessionPage.tsx` |
 | AI 단원 문제 출제 | 버튼 비활성 | `StudySessionPage.tsx` |
 
 
@@ -180,10 +181,10 @@ stateDiagram-v2
 
 ## 8. 남은 작업
 
-- [ ] 수강 목록 API 연결 후 `VITE_STUDY_COURSE_IDS` 삭제
-- [ ] 단원 모의시험 화면 연결
+- [ ] 수강 신청 API(`POST /api/courses/{course_id}/enrollment`) 연결. 전체 강의 목록 API 필요
+- [x] 단원 모의시험 화면 연결. 강의를 모두 완료하면 "모의 시험 진행" 버튼으로 `/exams` 이동
 - [ ] AI 단원 문제 출제 API 연결
 - [ ] 단원·강의 완료 안내 화면 ("단원 학습 완료", "SAA 학습 완료")
 - [ ] 학습자 메뉴의 성적 보기·AI 질문·내 정보 화면 연결
-- [ ] 모의시험 등 다른 학습자 도메인이 생기면 `StudyLayout` 위치 재검토
+- [ ] `StudyLayout` 위치 재검토. 모의시험(`src/domains/mock-exam/`)이 `study/layout/StudyLayout`을 가져다 씀
 - [ ] 회원가입 화면

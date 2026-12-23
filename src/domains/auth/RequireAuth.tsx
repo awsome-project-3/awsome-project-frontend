@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import styles from './auth.module.css'
 import { useAuth } from './authContext'
 import { homePath } from './homePath'
@@ -7,12 +7,12 @@ import type { UserRole } from './types'
 
 interface RequireAuthProps {
   children: ReactNode
-  /** 화면 진입 가능한 역할. API 권한 검사는 백엔드에서 수행 */
+  /** 화면 진입 가능한 역할. 다른 역할은 자기 첫 화면으로 이동. API 권한 검사는 백엔드에서 수행 */
   roles?: UserRole[]
 }
 
 export function RequireAuth({ children, roles }: RequireAuthProps) {
-  const { user } = useAuth()
+  const { user, loggedOut } = useAuth()
   const location = useLocation()
 
   if (user === undefined) {
@@ -23,15 +23,11 @@ export function RequireAuth({ children, roles }: RequireAuthProps) {
     )
   }
   if (user === null) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    // 로그인이 만료됐거나 로그인 전에 들어온 경우에만 보던 화면 기억
+    return <Navigate to="/login" replace state={loggedOut ? null : { from: location.pathname }} />
   }
   if (roles && !roles.includes(user.role)) {
-    return (
-      <div className={styles.status}>
-        <p>이 계정으로는 볼 수 없는 화면이에요.</p>
-        <Link to={homePath(user.role)}>내 첫 화면으로 이동</Link>
-      </div>
-    )
+    return <Navigate to={homePath(user.role)} replace />
   }
   return children
 }

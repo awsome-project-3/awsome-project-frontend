@@ -5,7 +5,7 @@ export type AdminMenuKey =
   | 'harness-rules'
   | 'audit-logs'
   | 'monitoring'
-  | 'vision'
+  | 'yolo'
   | 'inference-gateway'
 
 interface AdminMenuItem {
@@ -23,6 +23,6 @@ export const ADMIN_MENU: readonly AdminMenuItem[] = [
   { key: 'harness-rules', label: '하네스 규칙', path: '/admin/harness-rules' },
   { key: 'audit-logs', label: '감사 로그' },
   { key: 'monitoring', label: '시스템 상태', path: '/admin/monitoring' },
-  { key: 'vision', label: '비전 관제' },
+  { key: 'yolo', label: '비전 관제', path: '/admin/yolo' },
   { key: 'inference-gateway', label: '추론 게이트웨이' },
 ]
