@@ -34,9 +34,10 @@ flowchart TB
 | `TutorAnswer.tsx` | 답변 본문과 근거 목록을 나누어 표시, 출처 표시 |
 | `TutorResizer.tsx` | 패널 가로 크기 조절 |
 | `BlockReportForm.tsx` | 차단된 답변 신고, 이미 신고한 차단의 결과 조회 |
-| `BlockReportResult.tsx` | 신고 접수 상태, 강사 결정, 다시 만든 답변 |
+| `BlockReportResult.tsx` | 신고 접수 상태, 관리자 결정, 다시 만든 답변 |
 | `useTutorConversation.ts` | 대화 생성·복원, 질문 전송, 실패 시 질문 되돌림 |
-| `tutorStorage.ts` | 강의별 대화 ID를 `localStorage`에 보관 |
+| `useReportNotice.ts` | 검토가 끝났지만 아직 보지 않은 신고 계산 |
+| `tutorStorage.ts` | 강의별 대화 ID, 확인한 신고 결과를 `localStorage`에 보관 |
 | `api.ts` · `types.ts` | tutor·harness API 호출과 요청·응답 타입 |
 | `tutor.module.css` | 패널 스타일 |
 
@@ -86,8 +87,9 @@ sequenceDiagram
 - 차단된 답변(`harness_result: BLOCKED`)은 `harness_event_id`로 신고. 이미 신고했으면(409) 접수 완료로 표시
 - "예시 상황으로 다시 설명"은 한 번 누르면 새 질문을 할 때까지 비활성. 이어서 누르면 직전 질문에 주제가 없어 백엔드가 자료를 찾지 못함
 - 답변 끝의 `**참고 자료**` 목록을 근거로 분리하고 `answer_source`에 따라 "학습 자료에서 찾음" 또는 "AWS 공식 문서에서 찾음" 표시. 백엔드가 이 제목을 바꾸면 화면도 함께 수정 필요
-- 이미 신고한 차단은 `block_report_id`로 결과를 조회하므로 새로고침 후에도 표시. 강사 결정은 "결과 확인"을 누르거나 새로고침할 때 갱신
-- 강사가 오탐으로 확정하면 다시 만든 답변을 신고 아래에 표시. 시험 중 질문은 시험이 끝난 뒤 공개된다는 안내 표시
+- 이미 신고한 차단은 `block_report_id`로 결과를 조회하므로 새로고침 후에도 표시. 결정 전이거나 시험이 끝나기를 기다리는 신고는 15초마다 자동 확인
+- 검토가 끝나면 패널 위쪽에 알림 줄 표시. "결과 보기"를 누르면 신고한 질문으로 이동하고 알림을 지움. 확인한 결과는 브라우저에 보관하므로 다른 기기에서는 한 번 더 표시
+- 관리자가 오탐으로 확정하면 다시 만든 답변을 대화 맨 아래가 아니라 신고한 질문의 신고 내용 아래에 표시. 그사이 다른 질문을 했어도 어떤 질문의 답변인지 알 수 있음. 시험 중 질문은 시험이 끝난 뒤 공개된다는 안내 표시
 - 본문과 튜터 사이 손잡이를 끌거나 방향키로 가로 크기 조절. 340~560px, 창 너비의 40%까지. `localStorage`에 저장
 - 패널은 본문을 스크롤해도 화면에 고정. 1100px 이하에서는 본문 아래에 배치하고 크기 조절 숨김
 
@@ -128,7 +130,7 @@ sequenceDiagram
 | 대화 목록 | 강의별 대화 ID를 `localStorage`에 저장 | `tutorStorage.ts`, `useTutorConversation.ts` |
 
 - 대화 기록의 `harness_event_id`, `block_report_id`와 `answer_source`는 백엔드 PR #34 병합 후 제공. 그 전에는 출처를 표시하지 않고 차단 신고는 방금 받은 답변에서만 가능
-- 다시 만든 답변은 백엔드 강사 검토 API(이슈 #35) 병합 후 표시
+- 관리자 검토는 백엔드 PR #42에서 구현. 검토 화면은 [하네스 차단 기록](https://github.com/awsome-project-3/awsome-project-frontend/issues/13)에서 제공
 
 ## 7. 남은 작업
 
