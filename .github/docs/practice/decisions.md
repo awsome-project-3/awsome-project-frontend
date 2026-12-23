@@ -6,7 +6,7 @@
 | --- | --- |
 | 대상 역할 | 수강생(`STUDENT`) |
 | 코드 위치 | `src/domains/practice/` |
-| 경로 | `/practice` (단원 선택), `/practice/sets/:setId` (문제 풀이) |
+| 경로 | `/practice` (단원 선택), `/practice/sets/:setId` (문제 풀이). 학습 진행 화면의 "AI가 단원 문제 출제" 버튼으로도 풀이 시작 |
 | 디자인 | Figma AI가 질문하기 시안 |
 | 현재 상태 | 문제 풀이·채점 현황·해설·기준 문서 표시, 문제별 이의신청([결정 사항](../appeal/decisions.md)) |
 | 최종 수정 | 2026-12-23 |

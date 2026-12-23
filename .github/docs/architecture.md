@@ -105,8 +105,8 @@ flowchart TB
 | `/` | 메인. 로그인 전 서비스 소개. 로그인한 상태면 역할별 첫 화면으로 이동 | 모두 |
 | `/login` | 로그인. 로그인 후 역할별 첫 화면으로 이동(`auth/homePath.ts`) | 모두 |
 | `/signup` | 회원가입. 수강생·강사만 선택 가능하며 가입 후 자동 로그인 | 모두 |
-| `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면 | `STUDENT` |
-| `/courses` | 강의 전체 조회, 수강 신청. 로그인한 수강생의 로고 이동 위치 | `STUDENT` |
+| `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면이자 로고 이동 위치 | `STUDENT` |
+| `/courses` | 강의 전체 조회, 수강 신청 | `STUDENT` |
 | `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
 | `/practice` | AI가 질문하기 단원 선택 | `STUDENT` |

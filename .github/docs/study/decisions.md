@@ -8,7 +8,7 @@
 | 코드 위치 | `src/domains/study/` |
 | 경로 | `/home` (홈, 대시보드), `/study` (학습하기), `/study/courses/:courseId/sections/:sectionId` (학습 진행) |
 | 디자인 | Figma 학습하기 홈 · 학습 진행 시안 |
-| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 신청·AI 문제 출제는 미구현. 모의시험은 [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
+| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 신청은 미구현. 모의시험은 [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 관련 도메인 | AI 튜터 패널은 `src/domains/tutor/`. [AI 튜터 결정 사항](../tutor/decisions.md) 참조 |
 | 최종 수정 | 2026-12-22 |
 
@@ -122,6 +122,8 @@ stateDiagram-v2
 - 본문 첫 쪽에 섹션 도입 문단과 학습 목표를 함께 표시. 쪽 번호는 `pages` 기준 `n / 전체쪽`
 - mermaid 다이어그램은 그림이 있는 쪽을 열 때 `mermaid` 모듈을 지연 로드해 렌더. 실패 시 대체 텍스트 표시
 - "섹션 완료 → 다음 섹션"은 서버에 완료가 기록된 뒤 `next_section_id`로 이동. 기록에 실패하면 이동하지 않고 오류 표시. 마지막 섹션이면 "강의 완료" 후 홈으로 이동
+- 단원의 마지막 섹션을 처음 완료하면 이동하지 않고 "AI가 단원 문제 출제" 버튼 활성화. 한 번 더 누르면 다음 섹션으로 이동
+- "AI가 단원 문제 출제"는 완료한 단원에서만 사용 가능. 누르면 해당 단원의 [AI가 질문하기](../practice/decisions.md) 문제 풀이로 이동
 - 목차와 튜터 패널은 본문을 스크롤해도 화면에 고정. 1100px 이하에서는 세로로 배치
 
 ## 4. 사용 API
@@ -159,7 +161,7 @@ stateDiagram-v2
 | 상황 | 색 |
 | --- | --- |
 | 주요 버튼 (섹션 완료, 이어하기) | `--color-apricot` |
-| AI가 단원 문제 출제 버튼 | `--color-info` 파랑. 준비 중이라 비활성 |
+| AI가 단원 문제 출제 버튼 | `--color-info` 파랑. 단원을 완료하기 전에는 비활성 |
 | 진도 링·진도 막대 | `--color-info` |
 | 현재 단원·현재 메뉴 배경 | `--color-warm-bg` |
 | 완료 섹션 | `--color-success` |
@@ -170,7 +172,6 @@ stateDiagram-v2
 | 필요한 기능 | 임시 처리 | API가 생기면 교체할 위치 |
 | --- | --- | --- |
 | 마지막 학습 위치 | 브라우저 `localStorage`에 마지막으로 연 섹션 ID 저장 | `useStudyProgress.ts` |
-| AI 단원 문제 출제 | 버튼 비활성 | `StudySessionPage.tsx` |
 
 
 ## 7. 로컬 확인
@@ -183,7 +184,7 @@ stateDiagram-v2
 
 - [ ] 수강 신청 API(`POST /api/courses/{course_id}/enrollment`) 연결. 전체 강의 목록 API 필요
 - [x] 단원 모의시험 화면 연결. 강의를 모두 완료하면 "모의 시험 진행" 버튼으로 `/exams` 이동
-- [ ] AI 단원 문제 출제 API 연결
+- [x] AI 단원 문제 출제 API 연결
 - [ ] 단원·강의 완료 안내 화면 ("단원 학습 완료", "SAA 학습 완료")
 - [ ] 학습자 메뉴의 성적 보기·AI 질문·내 정보 화면 연결
 - [ ] `StudyLayout` 위치 재검토. 모의시험(`src/domains/mock-exam/`)이 `study/layout/StudyLayout`을 가져다 씀

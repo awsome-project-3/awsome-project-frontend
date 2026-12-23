@@ -470,7 +470,7 @@ a.sectionItem:hover {
   margin-top: 20px;
 }
 
-/* 준비 중이라 비활성이어도 파란 버튼으로 구분. 공통 Button의 :disabled보다 우선 */
+/* 단원을 완료하기 전에도 파란 버튼으로 구분. 공통 Button의 :disabled보다 우선 */
 .actions .aiButton,
 .actions .aiButton:disabled {
   border-color: var(--color-info);
