@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { errorMessage } from '../../api/client'
+import { useApiQuery } from '../../api/useApiQuery'
+import { Button } from '../../components/Button'
+import { useCurrentUser } from '../auth/useCurrentUser'
+import { fetchCourseChapters, fetchCourseProgress } from '../study/api'
+import { StudyLayout } from '../study/layout/StudyLayout'
+import { fetchEnrolledCourseIds, startPracticeSet } from './api'
+import styles from './practice.module.css'
+
+/** 단원 선택. 완료한 단원만 문제를 풀 수 있음 */
+export function PracticeHomePage() {
+  const navigate = useNavigate()
+  const user = useCurrentUser()
+  const query = useApiQuery(`practice-chapters:${user.id}`, async (signal) => {
+    // 수강 과정이 하나라 첫 번째 강의 기준
+    const [courseId] = await fetchEnrolledCourseIds(signal)
+    if (courseId === undefined) return { chapters: [], completed: new Set<number>() }
+    const [course, progress] = await Promise.all([
+      fetchCourseChapters(courseId, signal),
+      fetchCourseProgress(courseId, signal),
+    ])
+    return { chapters: course.chapters, completed: new Set(progress.completed_chapter_ids) }
+  })
+  const [startingId, setStartingId] = useState<number | null>(null)
+  const [startError, setStartError] = useState<string | null>(null)
+
+  async function start(chapterId: number) {
+    setStartingId(chapterId)
+    setStartError(null)
+    try {
+      const set = await startPracticeSet(chapterId)
+      void navigate(`/practice/sets/${set.id}`)
+    } catch (error) {
+      setStartError(errorMessage(error))
+      setStartingId(null)
+    }
+  }
+
+  return (
+    <StudyLayout activeMenu="ai-question">
+      <h1 className={styles.title}>AI가 질문하기</h1>
+      <p className={styles.lead}>학습을 완료한 단원을 골라 문제를 풀어 보세요.</p>
+      {startError && (
+        <p className={styles.error} role="alert">
+          {startError}
+        </p>
+      )}
+      {query.data?.chapters.length === 0 && <p className={styles.status}>수강 중인 강의가 없어요.</p>}
+      {query.status === 'loading' && <p className={styles.status}>단원을 불러오고 있어요.</p>}
+      {query.status === 'error' && (
+        <p className={styles.error} role="alert">
+          {errorMessage(query.error)}
+        </p>
+      )}
+      {query.data && (
+        <ul className={styles.chapters}>
+          {query.data.chapters.map((chapter) => {
+            const isCompleted = query.data.completed.has(chapter.id)
+            return (
+              <li key={chapter.id} className={styles.chapter}>
+                <div>
+                  <h2 className={styles.chapterTitle}>
+                    {chapter.chapter_no}. {chapter.title}
+                  </h2>
+                  <p className={styles.muted}>
+                    {isCompleted ? '학습 완료' : '단원의 모든 섹션을 완료하면 풀 수 있어요.'}
+                  </p>
+                </div>
+                <Button
+                  variant="primary"
+                  disabled={!isCompleted || startingId !== null}
+                  aria-label={`${chapter.title} 문제 풀기`}
+                  onClick={() => void start(chapter.id)}
+                >
+                  {startingId === chapter.id ? '여는 중' : '문제 풀기'}
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </StudyLayout>
+  )
+}

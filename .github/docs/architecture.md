@@ -19,6 +19,7 @@ src/
     │   ├── layout/      # 학습자 공통 왼쪽 메뉴·사용자 표시
     │   └── components/  # 학습하기 화면 카드·목차·본문
     ├── tutor/    # AI 튜터 패널. 학습 진행 화면에 배치
+    ├── practice/ # AI가 질문하기 화면
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
         └── monitoring/  # 시스템 상태 화면
@@ -98,6 +99,8 @@ flowchart TB
 | `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면 | `STUDENT` |
 | `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
+| `/practice` | AI가 질문하기 단원 선택 | `STUDENT` |
+| `/practice/sets/:setId` | AI가 질문하기 문제 풀이 | `STUDENT` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
 
 - 없는 경로는 `/`로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동

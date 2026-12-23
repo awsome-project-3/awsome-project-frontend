@@ -5,6 +5,8 @@ import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
 import { SignupPage } from './domains/auth/SignupPage'
 import { LandingPage } from './domains/landing/LandingPage'
+import { PracticeHomePage } from './domains/practice/PracticeHomePage'
+import { PracticeSetPage } from './domains/practice/PracticeSetPage'
 import { DashboardPage } from './domains/study/DashboardPage'
 import { StudyHomePage } from './domains/study/StudyHomePage'
 import { StudySessionPage } from './domains/study/StudySessionPage'
@@ -38,6 +40,22 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <StudySessionPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/practice"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <PracticeHomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/practice/sets/:setId"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <PracticeSetPage />
               </RequireAuth>
             }
           />
