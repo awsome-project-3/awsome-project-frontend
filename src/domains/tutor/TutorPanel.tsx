@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button } from '../../components/Button'
-import { MarkdownContent } from '../../components/MarkdownContent'
 import { BlockReportForm } from './BlockReportForm'
+import { TutorAnswer } from './TutorAnswer'
+import { TutorResizer } from './TutorResizer'
 import styles from './tutor.module.css'
 import { useTutorConversation } from './useTutorConversation'
 
@@ -56,14 +57,18 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const lastMessage = messages.at(-1)
   const canRetell = !sending && lastMessage?.role === 'ASSISTANT' && lastMessage.harness_result === 'PASSED'
 
+  // 이어서 누르면 직전 질문에 주제가 없어 자료를 찾지 못하므로 새 질문을 할 때까지 비활성
+  const retold = messages.findLast((message) => message.role === 'USER')?.content === RETELL_PROMPT
+
   return (
     <aside className={styles.panel} aria-label="AI 튜터">
+      <TutorResizer />
       <div className={styles.head}>
         <h2>AI 튜터</h2>
         <span className={styles.badge}>지금 보는 중: {section.task}</span>
       </div>
       <p className={styles.scope}>
-        검색 범위: 현재 단원 {section.chapter_no}. {section.chapter_title} · {section.task} 섹션 + AWS 공식 문서
+        검색 범위: 완료한 단원 + 현재 단원 {section.chapter_no}. {section.chapter_title}. 없으면 AWS 공식 문서
       </p>
 
       <div className={styles.messages} ref={listRef} aria-live="polite">
@@ -81,16 +86,16 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
               key={message.id}
               className={`${styles.bubble} ${styles.assistant} ${message.harness_result === 'BLOCKED' ? styles.blocked : ''}`}
             >
-              <MarkdownContent markdown={message.content} />
+              <TutorAnswer content={message.content} source={message.answer_source} />
               {message.harness_result === 'BLOCKED' && message.harness_event_id && (
-                <BlockReportForm eventId={message.harness_event_id} />
+                <BlockReportForm eventId={message.harness_event_id} reportId={message.block_report_id} />
               )}
             </div>
           ),
         )}
         {sending && <div className={`${styles.bubble} ${styles.assistant} ${styles.typing}`}>답변을 작성하고 있어요</div>}
         {canRetell && (
-          <button type="button" className={styles.chip} onClick={() => void submit(RETELL_PROMPT)}>
+          <button type="button" className={styles.chip} disabled={retold} onClick={() => void submit(RETELL_PROMPT)}>
             예시 상황으로 다시 설명
           </button>
         )}

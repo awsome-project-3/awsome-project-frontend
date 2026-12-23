@@ -10,6 +10,32 @@
   background: var(--color-white);
 }
 
+/* 본문과 튜터 사이 여백에 놓이는 손잡이 */
+.resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -18px;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer::after {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: 4px;
+  width: 4px;
+  height: 48px;
+  border-radius: 2px;
+  background: var(--color-border);
+  content: '';
+}
+
+.resizer:is(:hover, :active, :focus-visible)::after {
+  background: var(--color-orange);
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -111,6 +137,13 @@
   cursor: pointer;
 }
 
+.chip:disabled {
+  border-color: var(--color-border);
+  color: var(--color-placeholder);
+  background: var(--color-surface);
+  cursor: not-allowed;
+}
+
 .blocked .chip {
   margin-top: 8px;
 }
@@ -147,6 +180,37 @@
   color: var(--color-placeholder);
 }
 
+.sources {
+  display: block;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.sources > div {
+  font-size: 12px;
+}
+
+.sources > div > :last-child {
+  margin-bottom: 0;
+}
+
+.report {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.report strong {
+  color: var(--color-navy);
+}
+
 .reportForm {
   display: flex;
   flex-direction: column;
@@ -179,5 +243,9 @@
   .panel {
     position: static;
     height: 480px;
+  }
+
+  .resizer {
+    display: none;
   }
 }

@@ -4,6 +4,17 @@
   gap: 16px;
 }
 
+.headerLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-navy);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 /* 왼쪽 메뉴가 있는 화면. 관리자 레이아웃과 같은 간격 */
 .body {
   display: grid;

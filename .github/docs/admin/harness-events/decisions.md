@@ -8,7 +8,7 @@ AI 튜터가 차단한 질문을 조회하고 학생의 신고를 검토하는 �
 | 코드 위치 | `src/domains/admin/harness-events/` |
 | 경로 | `/admin/harness-events`. 왼쪽 메뉴는 `하네스 규칙`을 함께 사용 |
 | 사용 API | `GET /api/harness-events`, `POST /api/block-reports/{report_id}/decisions` |
-| 현재 상태 | 백엔드 `feature/harness-admin-review` 병합 후 동작 |
+| 현재 상태 | 백엔드 PR #42 병합으로 연동 완료 |
 
 ## 결과 구분
 

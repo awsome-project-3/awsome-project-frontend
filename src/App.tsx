@@ -7,6 +7,7 @@ import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
 import { SignupPage } from './domains/auth/SignupPage'
+import { CourseListPage } from './domains/course/CourseListPage'
 import { LandingPage } from './domains/landing/LandingPage'
 import { ExamListPage } from './domains/mock-exam/ExamListPage'
 import { ExamResultPage } from './domains/mock-exam/ExamResultPage'
@@ -30,6 +31,14 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <DashboardPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/courses"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <CourseListPage />
               </RequireAuth>
             }
           />
