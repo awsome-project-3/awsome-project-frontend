@@ -20,9 +20,9 @@ import {
 } from './signupRules'
 import type { SignupRequest } from './types'
 
-const ROLE_OPTIONS: readonly { value: SignupRequest['role']; label: string; description: string }[] = [
-  { value: 'STUDENT', label: '수강생', description: '강의를 듣고 문제를 풀어요' },
-  { value: 'INSTRUCTOR', label: '강사', description: '강의를 올리고 관리해요' },
+const ROLE_OPTIONS: readonly { value: SignupRequest['role']; label: string }[] = [
+  { value: 'STUDENT', label: '수강생' },
+  { value: 'INSTRUCTOR', label: '강사' },
 ]
 
 // 약관 본문과 동의 기록 API가 생기면 링크와 전송 추가
@@ -146,8 +146,7 @@ export function SignupPage() {
                   checked={form.role === option.value}
                   onChange={() => update('role', option.value)}
                 />
-                <strong>{option.label}</strong>
-                <span>{option.description}</span>
+                {option.label}
               </label>
             ))}
           </div>

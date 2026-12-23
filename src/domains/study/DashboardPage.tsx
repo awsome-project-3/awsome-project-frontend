@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ApiError } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Card } from '../../components/Card'
 import { useCurrentUser } from '../auth/useCurrentUser'
@@ -11,8 +10,8 @@ import styles from './dashboard.module.css'
 import type { StudyMenuKey } from './layout/studyMenu'
 import { StudyLayout } from './layout/StudyLayout'
 import { StudyMenuIcon } from './layout/StudyMenuIcon'
-import { studyCourseIds } from './studyStorage'
 import type { CourseChapters } from './types'
+import { useMyEnrollments } from './useMyEnrollments'
 import { useStudyProgress } from './useStudyProgress'
 
 function formatMinutes(minutes: number) {
@@ -22,14 +21,15 @@ function formatMinutes(minutes: number) {
   return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
 }
 
-/** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내 */
-function EmptyState({ icon, children }: { icon: StudyMenuKey; children: ReactNode }) {
+/** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내. action은 안내 아래 이동 링크 */
+function EmptyState({ icon, children, action }: { icon: StudyMenuKey; children: ReactNode; action?: ReactNode }) {
   return (
     <div className={styles.empty}>
       <span className={styles.emptyIcon}>
         <StudyMenuIcon menu={icon} />
       </span>
       <p>{children}</p>
+      {action}
     </div>
   )
 }
@@ -63,16 +63,15 @@ function ChapterProgress({ course, completed }: { course: CourseChapters; comple
 /** 학습자 홈. 수강 중인 강의와 진도, 내 정보를 한 화면에 표시 */
 export function DashboardPage() {
   const user = useCurrentUser()
-  const courseIds = studyCourseIds()
-  // 진도와 내 정보는 첫 번째 강의 기준
-  const courseId = courseIds[0] ?? 0
+  const enrollments = useMyEnrollments()
+  // 진도와 내 정보는 가장 최근에 신청한 강의 기준
+  const courseId = enrollments.data?.items[0]?.course_id ?? 0
   const query = useApiQuery(courseId ? `course:${courseId}` : null, (signal) => fetchCourseChapters(courseId, signal))
   const { loaded, error: progressError, completed } = useStudyProgress(user.id, courseId)
 
-  const isNotEnrolled =
-    courseId === 0 || (query.error instanceof ApiError && query.error.code === 'CONTENT_NOT_ENROLLED')
+  const isNotEnrolled = enrollments.data?.items.length === 0
   const course = query.data && loaded ? query.data : null
-  const errorMessage = isNotEnrolled ? null : (query.error ?? progressError)?.message
+  const errorMessage = (enrollments.error ?? query.error ?? progressError)?.message
   const summary = course && summarizeProgress(course, completed)
   const remainingMinutes =
     course &&
@@ -89,10 +88,15 @@ export function DashboardPage() {
             <h2>학습하기</h2>
             <Link to="/study">내 강의 ›</Link>
           </header>
-          {isNotEnrolled ? (
-            <EmptyState icon="study">수강 중인 강의가 없어요.</EmptyState>
+          {enrollments.data && !isNotEnrolled ? (
+            enrollments.data.items.map((item) => (
+              <CourseCard key={item.course_id} courseId={item.course_id} userId={user.id} />
+            ))
           ) : (
-            courseIds.map((id) => <CourseCard key={id} courseId={id} userId={user.id} completedOnly={false} />)
+            <EmptyState icon="study">
+              {enrollments.error?.message ??
+                (isNotEnrolled ? '수강 중인 강의가 없어요.' : '수강 목록을 불러오고 있어요.')}
+            </EmptyState>
           )}
         </section>
 
@@ -118,10 +122,17 @@ export function DashboardPage() {
         </Card>
 
         <Card title="모의시험">
-          <EmptyState icon="mock-exam">
-            모의시험을 준비하고 있어요.
+          <EmptyState
+            icon="mock-exam"
+            action={
+              <Link className={styles.emptyAction} to="/exams">
+                모의시험 보기 ›
+              </Link>
+            }
+          >
+            카메라로 자리를 확인한 뒤
             <br />
-            열리면 여기에서 응시할 수 있어요.
+            실전처럼 시험을 풀어 볼 수 있어요.
           </EmptyState>
         </Card>
 
