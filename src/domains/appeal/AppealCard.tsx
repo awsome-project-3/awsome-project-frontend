@@ -3,8 +3,9 @@ import { errorMessage } from '../../api/client'
 import { Button } from '../../components/Button'
 import { AppealStatusBadge } from './AppealStatusBadge'
 import { createAppeal } from './api'
-import { appealResultKey, markAppealSeen } from './appealStorage'
+import { markAppealSeen } from './appealStorage'
 import styles from './appealCard.module.css'
+import { isFinished } from './types'
 import type { Appeal } from './types'
 
 interface AppealCardProps {
@@ -12,15 +13,15 @@ interface AppealCardProps {
   /** 이 답에 낸 이의신청. 신청 전이면 undefined */
   appeal: Appeal | undefined
   onCreated: (appeal: Appeal) => void
-  /** 강사 결정이 나왔는지 확인. 점수도 함께 새로 조회 */
+  /** 결과가 나왔는지 확인. 점수도 함께 새로 조회 */
   onRefresh: () => Promise<void>
 }
 
-const STEPS = ['접수', 'AI 재평가', '강사 결정', '결과 확인']
+const STEPS = ['접수', 'AI 재평가', '강사 결정', '최종 결과']
 
-function Progress({ decided }: { decided: boolean }) {
+function Progress({ appeal }: { appeal: Appeal }) {
   // 신청 응답을 받은 시점에 AI 재평가까지 끝난 상태
-  const done = decided ? STEPS.length : 2
+  const done = isFinished(appeal) ? STEPS.length : appeal.decision ? 3 : 2
   return (
     <ol className={styles.steps} aria-label="처리 상태">
       {STEPS.map((step, index) => (
@@ -53,10 +54,10 @@ export function AppealCard({ answerId, appeal, onCreated, onRefresh }: AppealCar
 
   const decision = appeal?.decision
   const rejection = appeal?.correction_rejection
-  const resultKey = appeal ? appealResultKey(appeal) : null
+  const finishedId = appeal && isFinished(appeal) ? appeal.id : null
   useEffect(() => {
-    if (resultKey !== null) markAppealSeen(resultKey)
-  }, [resultKey])
+    if (finishedId !== null) markAppealSeen(finishedId)
+  }, [finishedId])
 
   return (
     <section className={styles.card} aria-label="이의신청">
@@ -117,19 +118,20 @@ export function AppealCard({ answerId, appeal, onCreated, onRefresh }: AppealCar
               </>
             )}
           </dl>
-          <Progress decided={Boolean(decision)} />
-          {!decision && (
+          <Progress appeal={appeal} />
+          {!isFinished(appeal) && (
             <>
-              <p>강사가 결정하기 전까지 기존 점수가 유지돼요.</p>
+              <p>
+                {decision
+                  ? `강사가 정답을 ${decision.corrected_label}번으로 정정 승인했어요. 관리자가 최종 확인하기 전까지 기존 점수가 유지돼요.`
+                  : '최종 결과가 나오기 전까지 기존 점수가 유지돼요.'}
+              </p>
               <Button disabled={pending} onClick={() => void run(onRefresh)}>
                 {pending ? '확인 중' : '결과 확인'}
               </Button>
             </>
           )}
-          {rejection && <p>관리자가 최종 검토에서 정정을 거절해 원래 채점 결과로 돌아갔어요.</p>}
-          {appeal.status === 'WAITING_ADMIN_FIX' && (
-            <p>강사가 정답을 {decision?.corrected_label}번으로 정정 승인했어요. 관리자가 최종 확인하고 있어요.</p>
-          )}
+          {rejection && <p>관리자가 최종 검토에서 정정을 거절해 기존 점수가 유지돼요.</p>}
           {appeal.status === 'RESOLVED' && <p>정답이 {decision?.corrected_label}번으로 정정됐어요.</p>}
         </>
       )}

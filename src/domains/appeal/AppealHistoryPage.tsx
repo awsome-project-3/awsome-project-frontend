@@ -6,16 +6,14 @@ import { useCurrentUser } from '../auth/useCurrentUser'
 import { StudyLayout } from '../study/layout/StudyLayout'
 import { AppealStatusBadge } from './AppealStatusBadge'
 import { fetchMyAppeals } from './api'
-import { appealResultKey, loadSeenAppeals } from './appealStorage'
+import { loadSeenAppeals } from './appealStorage'
 import styles from './appealHistory.module.css'
+import { isFinished } from './types'
 import type { Appeal } from './types'
 
 function AppealList({ appeals }: { appeals: Appeal[] }) {
   const seen = loadSeenAppeals()
-  const isNew = (appeal: Appeal) => {
-    const key = appealResultKey(appeal)
-    return key !== null && !seen.includes(key)
-  }
+  const isNew = (appeal: Appeal) => isFinished(appeal) && !seen.includes(appeal.id)
   const newCount = appeals.filter(isNew).length
 
   return (

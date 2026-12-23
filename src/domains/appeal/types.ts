@@ -38,6 +38,10 @@ export interface AppealReview extends Appeal {
   ai_reeval_summary: string | null
 }
 
+/** 관리자 확인까지 끝나 결과가 더 바뀌지 않는 신청 */
+export const isFinished = ({ status }: Appeal) =>
+  status === 'RESOLVED' || status === 'REJECTED' || status === 'ADMIN_REJECTED'
+
 export interface AppealReviewList {
   waiting_count: number
   items: AppealReview[]
