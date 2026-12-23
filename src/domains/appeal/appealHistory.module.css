@@ -28,11 +28,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
+  width: 100%;
   padding: 10px;
+  border: 0;
   border-radius: 8px;
   color: var(--color-text);
+  background: none;
+  font: inherit;
   font-size: 14px;
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
 }
 
 .item:hover {
@@ -45,6 +50,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.item[aria-expanded='true'] .stem {
+  color: var(--color-navy);
+  font-weight: 700;
+  white-space: normal;
+}
+
+.detail {
+  max-width: 560px;
+  padding: 4px 10px 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions a {
+  color: var(--color-navy);
 }
 
 .new {
