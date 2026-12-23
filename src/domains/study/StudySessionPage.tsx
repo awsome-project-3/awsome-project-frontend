@@ -4,6 +4,7 @@ import { ApiError, errorMessage } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/Button'
 import { useCurrentUser } from '../auth/useCurrentUser'
+import { startPracticeSet } from '../practice/api'
 import { TutorPanel } from '../tutor/TutorPanel'
 import { fetchCourseChapters, fetchSectionContent } from './api'
 import { ChapterNav } from './components/ChapterNav'
@@ -35,6 +36,10 @@ export function StudySessionPage() {
   const { markVisited } = progress
   const [completing, setCompleting] = useState(false)
   const [completeError, setCompleteError] = useState<string | null>(null)
+  const [startingPractice, setStartingPractice] = useState(false)
+  const [practiceError, setPracticeError] = useState<string | null>(null)
+  // 단원 마지막 섹션을 완료한 섹션 id. 본문 자리에 단원 완료 화면을 띄움(다른 섹션으로 가면 자동 해제)
+  const [chapterDoneSectionId, setChapterDoneSectionId] = useState<number | null>(null)
 
   useEffect(() => {
     if (sectionQuery.status === 'success') markVisited(sectionQuery.data.id)
@@ -51,15 +56,14 @@ export function StudySessionPage() {
   }
 
   const chapter = course?.chapters.find((c) => c.id === section?.chapter_id)
-  const nextSection =
-    course && section?.next_section_id
-      ? allSections(course).find((s) => s.id === section.next_section_id)
-      : undefined
   const courseDone = course ? allSections(course).every((s) => progress.completed.has(s.id)) : false
   const accessible = course
     ? accessibleSectionIds(course, progress.loaded ? progress.completed : null)
     : new Set<number>()
   const resume = course && progress.loaded ? currentSection(course, progress.completed) : null
+  // 단원의 마지막 섹션이면 '섹션 완료', 아니면 '다음 섹션'
+  const lastInChapter = !!section && chapter?.sections.at(-1)?.id === section.id
+  const showChapterDone = !!section && chapterDoneSectionId === section.id
   const locked =
     sectionQuery.status === 'error' &&
     sectionQuery.error instanceof ApiError &&
@@ -72,11 +76,28 @@ export function StudySessionPage() {
     setCompleteError(null)
     try {
       await progress.markCompleted(section.id)
-      navigate(section.next_section_id ? sectionPath(section.course_id, section.next_section_id) : '/study')
+      // 단원 마지막 섹션: 이동하지 않고 단원 완료 화면(AI가 질문하기)을 보여줌
+      if (lastInChapter) setChapterDoneSectionId(section.id)
+      else if (section.next_section_id) navigate(sectionPath(section.course_id, section.next_section_id))
     } catch (error) {
       setCompleteError(errorMessage(error))
     } finally {
       setCompleting(false)
+    }
+  }
+
+  // 단원 문제 풀이를 시작(풀던 문제가 있으면 이어서)하고 AI가 질문하기 풀이 화면으로 이동.
+  // 서버는 완료한 단원(chapter_progress COMPLETED)만 연다(403 PRACTICE_CHAPTER_NOT_COMPLETED)
+  async function startPractice() {
+    if (!chapter || startingPractice) return
+    setStartingPractice(true)
+    setPracticeError(null)
+    try {
+      const set = await startPracticeSet(chapter.id)
+      navigate(`/practice/sets/${set.id}`)
+    } catch (error) {
+      setPracticeError(errorMessage(error))
+      setStartingPractice(false)
     }
   }
 
@@ -142,19 +163,43 @@ export function StudySessionPage() {
           )}
           {section && (
             <>
-              <SectionViewer key={section.id} section={section} chapter={chapter} />
+              {showChapterDone ? (
+                <div className={styles.chapterDone}>
+                  <p className={styles.chapterDoneTitle}>
+                    {section.chapter_no}단원 학습을 마쳤어요
+                  </p>
+                  <p className={styles.muted}>AI가 낸 단원 문제로 배운 내용을 확인해 보세요.</p>
+                  <Button
+                    className={styles.aiButton}
+                    disabled={startingPractice}
+                    onClick={() => void startPractice()}
+                  >
+                    {startingPractice ? '여는 중' : `AI가 ${section.chapter_no}단원 질문하기`}
+                  </Button>
+                  {practiceError && (
+                    <span className={styles.errorText} role="alert">
+                      {practiceError}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <SectionViewer key={section.id} section={section} chapter={chapter} />
+              )}
               <div className={styles.actions}>
-                <Button variant="primary" onClick={completeSection} disabled={completing}>
-                  {nextSection
-                    ? `섹션 완료 → ${nextSection.task}`
-                    : section.next_section_id
-                      ? '섹션 완료 →'
-                      : '강의 완료'}
-                </Button>
-                {/* 백엔드 출제 API가 생기면 연결 */}
-                <Button className={styles.aiButton} disabled title="AI 문제 출제는 준비 중이에요">
-                  AI가 단원 문제 출제
-                </Button>
+                {showChapterDone ? (
+                  section.next_section_id && (
+                    <Button
+                      variant="primary"
+                      onClick={() => navigate(sectionPath(section.course_id, section.next_section_id!))}
+                    >
+                      다음 단원으로
+                    </Button>
+                  )
+                ) : (
+                  <Button variant="primary" onClick={completeSection} disabled={completing}>
+                    {lastInChapter ? '섹션 완료' : '다음 섹션'}
+                  </Button>
+                )}
                 <Button className={styles.examButton} disabled={!courseDone} onClick={() => navigate('/exams')}>
                   모의 시험 진행
                 </Button>
