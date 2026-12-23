@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { HarnessEventsPage } from './domains/admin/harness-events/HarnessEventsPage'
 import { HarnessRulesPage } from './domains/admin/harness-rules/HarnessRulesPage'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
@@ -55,6 +56,14 @@ export default function App() {
             element={
               <RequireAuth roles={['ADMIN']}>
                 <HarnessRulesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/harness-events"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <HarnessEventsPage />
               </RequireAuth>
             }
           />

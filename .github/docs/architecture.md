@@ -22,7 +22,8 @@ src/
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
         ├── monitoring/     # 시스템 상태 화면
-        └── harness-rules/  # 하네스 규칙 화면
+        ├── harness-rules/  # 하네스 규칙 화면
+        └── harness-events/ # 하네스 차단 기록 화면
 ```
 
 ### 도메인 내부 파일 배치
@@ -101,6 +102,7 @@ flowchart TB
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
 | `/admin/harness-rules` | 하네스 규칙 | `ADMIN` |
+| `/admin/harness-events` | 하네스 차단 기록 | `ADMIN` |
 
 - 없는 경로는 `/`로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동
 - 액세스 토큰은 `sessionStorage`에 보관(`src/api/token.ts`). API가 401을 반환하면 토큰을 지우고 로그인 화면으로 이동

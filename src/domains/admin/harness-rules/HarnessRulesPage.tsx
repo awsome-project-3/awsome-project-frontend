@@ -6,6 +6,7 @@ import type { DataTableColumn } from '../../../components/DataTable'
 import { Tag } from '../../../components/Tag'
 import { AdminLayout } from '../layout/AdminLayout'
 import styles from './harnessRules.module.css'
+import { HarnessTabs } from './HarnessTabs'
 import { RuleCreatePanel } from './RuleCreatePanel'
 import { RuleEditPanel } from './RuleEditPanel'
 import type { HarnessRule, RuleStage } from './types'
@@ -75,7 +76,7 @@ export function HarnessRulesPage() {
     <AdminLayout activeMenu="harness-rules">
       <div className={styles.stack}>
         <header className={styles.toolbar}>
-          <h1 className={styles.pageTitle}>하네스 규칙</h1>
+          <HarnessTabs current="하네스 규칙" />
           <Button variant="primary" disabled={!rules} onClick={() => setPanel('create')}>
             규칙 등록
           </Button>

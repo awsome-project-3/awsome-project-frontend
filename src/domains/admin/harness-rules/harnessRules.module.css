@@ -13,10 +13,38 @@
   gap: 16px;
 }
 
-.pageTitle {
-  color: var(--color-navy);
-  font-size: 28px;
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.25;
+}
+
+.tabs a {
+  padding-bottom: 6px;
+  border-bottom: 3px solid transparent;
+  color: var(--color-placeholder);
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--color-text-sub);
+}
+
+.tabs a[aria-current='page'] {
+  border-color: var(--color-orange);
+  color: var(--color-navy);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .caption {
