@@ -21,7 +21,7 @@ export const ADMIN_MENU: readonly AdminMenuItem[] = [
   { key: 'users', label: '사용자·권한 관리' },
   { key: 'contents', label: '콘텐츠 관리', path: '/admin/question-corrections' },
   { key: 'harness-rules', label: '하네스 규칙', path: '/admin/harness-rules' },
-  { key: 'audit-logs', label: '감사 로그' },
+  { key: 'audit-logs', label: '감사 로그', path: '/admin/audit-logs' },
   { key: 'monitoring', label: '시스템 상태', path: '/admin/monitoring' },
   { key: 'yolo', label: '비전 관제', path: '/admin/yolo' },
   { key: 'inference-gateway', label: '추론 게이트웨이' },

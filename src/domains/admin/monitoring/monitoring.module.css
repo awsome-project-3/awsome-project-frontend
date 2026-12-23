@@ -648,15 +648,16 @@
 
 .donutLegend {
   display: grid;
+  min-width: 0;
   gap: 8px;
   color: var(--color-text-sub);
   font-size: 12px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .donutLegend li {
   display: grid;
-  grid-template-columns: 10px auto;
+  grid-template-columns: 10px minmax(0, 1fr);
   align-items: center;
   column-gap: 8px;
 }
@@ -755,4 +756,32 @@
   .gaugeGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Grafana를 여는 버튼. ExternalLink의 글자 링크와 같은 모양 */
+.textButton {
+  padding: 0;
+  border: 0;
+  color: var(--color-navy);
+  background: none;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.textButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.modelName {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.modelName small {
+  display: block;
+  color: var(--color-text-sub);
+  font-size: 11px;
+  font-weight: 400;
 }

@@ -1,0 +1,46 @@
+/* 공통 배치와 요약, 필터는 harnessEvents.module.css 사용 */
+.changes {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.changes h3 {
+  color: var(--color-navy);
+  font-size: 15px;
+}
+
+.changes dl {
+  display: grid;
+  gap: 4px;
+}
+
+.changes dt {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.changes dd {
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.changes dd[data-kind='after'] {
+  border-left-color: var(--color-success);
+}
+
+.changes dd::before {
+  margin-right: 6px;
+  color: var(--color-text-sub);
+  content: '변경 전';
+  font-size: 12px;
+}
+
+.changes dd[data-kind='after']::before {
+  content: '변경 후';
+}

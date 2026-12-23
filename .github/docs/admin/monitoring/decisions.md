@@ -60,7 +60,7 @@ export function UsersPage() {
 | 2 | 사용자·권한 관리 | `users` | 준비 중 |
 | 3 | 콘텐츠 관리 | `contents` | 준비 중 |
 | 4 | 하네스 규칙 | `harness-rules` | 준비 중 |
-| 5 | 감사 로그 | `audit-logs` | 준비 중 |
+| 5 | 감사 로그 | `audit-logs` | 구현 |
 | 6 | 시스템 상태 | `monitoring` | 구현 |
 | 7 | 비전 관제 | `yolo` | 준비 중 |
 | 8 | 추론 게이트웨이 | `inference-gateway` | 준비 중 |
@@ -182,7 +182,8 @@ flowchart LR
 | 구성도는 스크롤바 대신 화면 폭에 맞춤 | 전체 상태를 한눈에 확인. 자세히 볼 때 확대·이동·전체 화면 사용 |
 | 조회하지 못한 값은 "값 없음" | 0이나 이전 값을 실제 값으로 오해하지 않음 |
 | 15초마다 갱신, 다른 탭을 보는 동안 중단 | Prometheus 수집 간격과 같음. 불필요한 AWS 호출 방지 |
-| 외부 도구 주소의 기본값은 `externalLinks.ts`, 변경은 `VITE_*` 환경 변수 | Grafana·Argo CD는 외부 비공개라 연결 명령을 켜 둔 PC에서만 열림. CloudWatch는 AWS 로그인 필요 |
+| Grafana·CloudWatch 버튼은 `GrafanaButton`으로 열기 | 관리자 확인 후 백엔드가 읽기 전용으로 중계. 별도 로그인과 AWS 계정 불필요 |
+| Argo CD 주소의 기본값은 `externalLinks.ts` | 외부 비공개라 연결 명령을 켜 둔 PC에서만 열림 |
 
 ### 색상 규칙
 

@@ -1,8 +1,7 @@
 import { Button } from '../../../../components/Button'
-import { ExternalLink } from '../../../../components/ExternalLink'
-import { EXTERNAL_LINKS } from '../externalLinks'
 import styles from '../monitoring.module.css'
 import type { MonitoringSummary } from '../types'
+import { GrafanaButton } from './GrafanaButton'
 
 interface SummaryBannerProps {
   summary: MonitoringSummary
@@ -21,9 +20,9 @@ export function SummaryBanner({ summary, acknowledged, onAcknowledge }: SummaryB
         <p>{summary.detail}</p>
       </div>
       <div className={styles.bannerActions}>
-        <ExternalLink variant="button" href={EXTERNAL_LINKS.cloudwatch}>
-          관련 로그
-        </ExternalLink>
+        <GrafanaButton variant="button" dashboard="awsome-service">
+          그래프 보기
+        </GrafanaButton>
         <Button variant="primary" disabled={acknowledged} onClick={onAcknowledge}>
           {acknowledged ? '확인함' : '확인 처리'}
         </Button>
