@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { ApiError } from '../../../api/client'
 import { useApiQuery } from '../../../api/useApiQuery'
 import { Tag } from '../../../components/Tag'
 import { fetchCourseChapters } from '../api'
@@ -11,20 +10,16 @@ import { ProgressRing } from './ProgressRing'
 interface CourseCardProps {
   courseId: number
   userId: number
-  completedOnly: boolean
 }
 
-export function CourseCard({ courseId, userId, completedOnly }: CourseCardProps) {
+export function CourseCard({ courseId, userId }: CourseCardProps) {
   const query = useApiQuery(`course:${courseId}`, (signal) => fetchCourseChapters(courseId, signal))
   const { loaded, error: progressError, completed, lastSectionId } = useStudyProgress(userId, courseId)
 
   const loading = <article className={`${styles.courseCard} ${styles.courseCardLoading}`}>강의 정보를 불러오고 있어요</article>
 
-  if (query.status === 'loading') return completedOnly ? null : loading
+  if (query.status === 'loading') return loading
   if (query.status === 'error') {
-    // 수강하지 않은 강의는 홈에 노출하지 않음
-    if (query.error instanceof ApiError && query.error.code === 'CONTENT_NOT_ENROLLED') return null
-    if (completedOnly) return null
     return (
       <article className={styles.courseCard}>
         <p className={styles.errorText}>{query.error.message}</p>
@@ -33,7 +28,6 @@ export function CourseCard({ courseId, userId, completedOnly }: CourseCardProps)
   }
 
   if (!loaded) {
-    if (completedOnly) return null
     return progressError ? (
       <article className={styles.courseCard}>
         <p className={styles.errorText}>{progressError.message}</p>
@@ -45,7 +39,6 @@ export function CourseCard({ courseId, userId, completedOnly }: CourseCardProps)
 
   const course = query.data
   const progress = summarizeProgress(course, completed)
-  if (completedOnly && progress.percent < 100) return null
 
   const next = resumeSection(course, completed, lastSectionId)
   const actionLabel =

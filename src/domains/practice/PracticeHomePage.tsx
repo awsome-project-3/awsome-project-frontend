@@ -4,9 +4,9 @@ import { errorMessage } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/Button'
 import { useCurrentUser } from '../auth/useCurrentUser'
-import { fetchCourseChapters, fetchCourseProgress } from '../study/api'
+import { fetchCourseChapters, fetchCourseProgress, fetchMyEnrollments } from '../study/api'
 import { StudyLayout } from '../study/layout/StudyLayout'
-import { fetchEnrolledCourseIds, startPracticeSet } from './api'
+import { startPracticeSet } from './api'
 import styles from './practice.module.css'
 
 /** 단원 선택. 완료한 단원만 문제를 풀 수 있음 */
@@ -14,8 +14,8 @@ export function PracticeHomePage() {
   const navigate = useNavigate()
   const user = useCurrentUser()
   const query = useApiQuery(`practice-chapters:${user.id}`, async (signal) => {
-    // 수강 과정이 하나라 첫 번째 강의 기준
-    const [courseId] = await fetchEnrolledCourseIds(signal)
+    // 수강 과정이 하나라 가장 최근에 신청한 강의 기준
+    const courseId = (await fetchMyEnrollments(signal)).items[0]?.course_id
     if (courseId === undefined) return { chapters: [], completed: new Set<number>() }
     const [course, progress] = await Promise.all([
       fetchCourseChapters(courseId, signal),

@@ -1,0 +1,367 @@
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pageTitle {
+  margin-bottom: 6px;
+  color: var(--color-navy);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.sub {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.loading {
+  padding: 48px 0;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+.errorNotice {
+  padding: 12px 20px;
+  border: 1px solid var(--color-error);
+  border-radius: 12px;
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+/* 상태 색: 응시 중 파랑, 자리 비움 빨강, 카메라 오류·추론 장애·연결 끊김 회색. 색과 함께 글자를 항상 표시 */
+.inExam {
+  --state-color: var(--color-info);
+  --state-bg: #eef4fb;
+}
+
+.away {
+  --state-color: var(--color-error);
+  --state-bg: #fdf1f1;
+}
+
+.gray {
+  --state-color: var(--color-placeholder);
+  --state-bg: var(--color-surface);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.state .dot {
+  color: var(--state-color);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* 과목 탭과 범례 */
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-white);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--color-surface);
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--color-navy);
+  color: var(--color-white);
+  background: var(--color-navy);
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+
+/* 왼쪽: 응시자 상태·모델, 오른쪽: 집계·이벤트 */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+}
+
+/* 두 열이 같은 높이로 늘어나고, 열마다 마지막 카드(.fill)가 남은 높이를 차지해 아래 끝이 맞는다 */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fill > section {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--state-color);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--state-bg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile:hover {
+  box-shadow: 0 2px 8px rgb(36 49 65 / 12%);
+}
+
+.selected {
+  box-shadow: 0 0 0 2px var(--color-navy);
+}
+
+.tileName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tileName .dot {
+  color: var(--state-color);
+}
+
+.tileState {
+  color: var(--state-color);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gray .tileState {
+  color: var(--color-text-sub);
+}
+
+.tileMeta {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+/* 과목별 집계 */
+.courseSummaries {
+  display: grid;
+  gap: 16px;
+}
+
+.courseSummary {
+  display: grid;
+  gap: 6px;
+}
+
+.courseSummary strong {
+  color: var(--color-navy);
+  font-size: 14px;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.bar > span {
+  flex-basis: 0;
+  background: var(--state-color);
+}
+
+/* 엣지 모델 현황 */
+.modelFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px 24px;
+  font-size: 13px;
+}
+
+/* 항목명 고정 폭 + 값은 바로 옆에서 왼쪽 정렬. 오른쪽 끝 정렬이면 값이 밀려 줄바꿈됨 */
+.modelFacts > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.modelFacts dt {
+  color: var(--color-text-sub);
+}
+
+.modelFacts dd {
+  color: var(--color-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 상태 변경 이벤트 */
+.events {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  /* 전역 리셋은 ul만 다룬다. ol 기본 들여쓰기(40px) 제거 */
+  padding: 0;
+  list-style: none;
+  max-height: 360px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.events li {
+  display: grid;
+  grid-template-columns: 64px 56px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.events time {
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.events strong {
+  overflow: hidden;
+  color: var(--color-navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transition {
+  color: var(--state-color);
+  word-break: keep-all;
+}
+
+.footnote {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 카드 제목 오른쪽 버튼 묶음(전체 보기·더보기) */
+.cardActions {
+  display: flex;
+  gap: 6px;
+}
+
+/* 더보기 팝업 */
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  color: var(--color-text);
+  background: var(--color-white);
+}
+
+.dialog::backdrop {
+  background: rgb(36 49 65 / 40%);
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dialogHeader h2 {
+  color: var(--color-navy);
+  font-size: 17px;
+}
+
+.eventsTall {
+  max-height: min(60vh, 560px);
+}
+
+/* 높이 0에서 시작해 남은 공간만큼 늘어난다. 목록 길이가 열 높이를 밀어 올리지 않게 하기 위함 */
+.eventsFill {
+  flex: 1 1 0;
+  align-content: start;
+  height: 0;
+  min-height: 160px;
+  max-height: none;
+}
+
+@media (max-width: 1100px) {
+  .eventsFill {
+    height: auto;
+    max-height: 360px;
+  }
+}

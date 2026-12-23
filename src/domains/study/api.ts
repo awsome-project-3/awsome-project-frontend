@@ -1,5 +1,9 @@
 import { apiRequest } from '../../api/client'
-import type { CourseChapters, CourseProgress, SectionContent } from './types'
+import type { CourseChapters, CourseProgress, MyEnrollments, SectionContent } from './types'
+
+export function fetchMyEnrollments(signal?: AbortSignal): Promise<MyEnrollments> {
+  return apiRequest('/enrollments/me', { signal })
+}
 
 export function fetchCourseChapters(courseId: number, signal?: AbortSignal): Promise<CourseChapters> {
   return apiRequest(`/courses/${courseId}/chapters`, { signal })
