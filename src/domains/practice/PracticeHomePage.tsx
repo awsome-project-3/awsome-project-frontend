@@ -45,7 +45,11 @@ export function PracticeHomePage() {
     <StudyLayout activeMenu="ai-question">
       <h1 className={styles.title}>AI가 질문하기</h1>
       <p className={styles.lead}>학습을 완료한 단원을 골라 문제를 풀어 보세요.</p>
-      {appealsQuery.data && <AppealHistory appeals={appealsQuery.data} />}
+      {appealsQuery.data && (
+        <div className={styles.appeals}>
+          <AppealHistory appeals={appealsQuery.data} />
+        </div>
+      )}
       {appealsQuery.status === 'error' && (
         <p className={styles.error} role="alert">
           이의신청 내역을 불러오지 못했어요. 새로고침해 주세요.

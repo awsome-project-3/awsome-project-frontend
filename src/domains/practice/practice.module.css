@@ -43,6 +43,10 @@
 
 /* ───────── 단원 선택 ───────── */
 
+.appeals:not(:empty) {
+  margin-bottom: 20px;
+}
+
 .chapters {
   display: grid;
   gap: 12px;
