@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { DashboardPage as AdminDashboardPage } from './domains/admin/dashboard/DashboardPage'
 import { HarnessEventsPage } from './domains/admin/harness-events/HarnessEventsPage'
 import { HarnessRulesPage } from './domains/admin/harness-rules/HarnessRulesPage'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
@@ -120,6 +121,14 @@ export default function App() {
             element={
               <RequireAuth roles={['ADMIN']}>
                 <YoloPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <AdminDashboardPage />
               </RequireAuth>
             }
           />

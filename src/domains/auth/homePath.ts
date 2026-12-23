@@ -6,7 +6,7 @@ export function homePath(role: UserRole): string {
     case 'STUDENT':
       return '/home'
     case 'ADMIN':
-      return '/admin/monitoring'
+      return '/admin'
     case 'INSTRUCTOR':
       return '/instructor'
   }
