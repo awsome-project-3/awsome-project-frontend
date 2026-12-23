@@ -21,14 +21,16 @@ src/
     │   └── components/  # 학습하기 화면 카드·목차·본문
     ├── tutor/    # AI 튜터 패널. 학습 진행 화면에 배치
     ├── practice/ # AI가 질문하기 화면
-    ├── appeal/   # 이의신청 카드·내역과 API. AI가 질문하기에서 사용
+    ├── appeal/   # 이의신청 카드·내역과 API. 강사·관리자 검토 화면의 공통 UI 포함
     ├── mock-exam/  # 모의시험 목록·시작 전 확인·응시·결과 화면
     │   └── yolo/        # 응시 중 카메라 자리 확인(브라우저 YOLO 추론)
+    ├── instructor/ # 강사 화면. 대시보드, 이의신청 내역
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
         ├── monitoring/     # 시스템 상태 화면
         ├── harness-rules/  # 하네스 규칙 화면
         ├── harness-events/ # 하네스 차단 기록 화면
+        ├── question-corrections/ # 문항 정정 화면
         └── yolo/           # 비전 관제 화면
 ```
 
@@ -62,7 +64,7 @@ src/domains/auth/
 ```mermaid
 flowchart TB
   Learner["StudyLayout<br/>강의 메뉴 · 사용자 표시 · 로그아웃<br/>왼쪽 메뉴"] --> Site
-  Instructor["강사 레이아웃<br/>(예정)"] --> Site
+  Instructor["InstructorLayout<br/>운영자 표시<br/>왼쪽 메뉴"] --> Site
   Admin["AdminLayout<br/>운영자 표시<br/>왼쪽 메뉴"] --> Site
 
   Site["<b>SiteLayout</b><br/>서비스 공통 틀"]
@@ -75,7 +77,7 @@ flowchart TB
 | 역할 | `headerEnd` (오른쪽 사용자 영역) | `width` |
 | --- | --- | --- |
 | 학습자 | 사용자 이름 · 로그아웃 | `wide` |
-| 강사 (예정) | 운영자 모드 · 강사 이름 | `wide` |
+| 강사 | 운영자 모드 · 강사 이름 | `wide` |
 | 관리자 | 운영자 모드 · 관리자 이름 | `wide` |
 
 ```tsx
@@ -117,6 +119,9 @@ flowchart TB
 | `/admin/harness-rules` | 하네스 규칙 | `ADMIN` |
 | `/admin/harness-events` | 하네스 차단 기록 | `ADMIN` |
 | `/admin/yolo` | 비전 관제. 응시자 자리 상태 | `ADMIN` |
+| `/admin/question-corrections` | 문항 정정. 강사가 승인한 이의신청 | `ADMIN` |
+| `/instructor` | 강사 대시보드. 강사 로그인 후 첫 화면 | `INSTRUCTOR` |
+| `/instructor/appeals` | 이의신청 검토와 처리 이력 | `INSTRUCTOR` |
 
 - 시작 전 확인과 응시 화면은 `ExamYoloProvider` 라우트 아래에 두어 카메라·모델을 함께 씀. 자세한 내용은 [모의시험 결정 사항](mock-exam/decisions.md) 참조
 - 없는 경로는 `/`로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동

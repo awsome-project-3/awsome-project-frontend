@@ -1,0 +1,238 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar h1 {
+  color: var(--color-navy);
+  font-size: 24px;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.stack a {
+  color: var(--color-navy);
+  font-size: 13px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stats dt {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.stats dd {
+  color: var(--color-navy);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* 표 너비를 늘리지 않고 남는 칸 안에서 말줄임 */
+.cellText {
+  display: block;
+  overflow: hidden;
+  width: 0;
+  min-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 340fr) minmax(0, 740fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.caption {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.status,
+.placeholder {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 96px 24px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  text-align: center;
+}
+
+.placeholder {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+/* ───────── 신청 목록 ───────── */
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  background: var(--color-white);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--color-surface);
+}
+
+.item[aria-pressed='true'] {
+  border-color: var(--color-apricot);
+  background: var(--color-warm-bg);
+}
+
+.itemStem {
+  overflow: hidden;
+  color: var(--color-navy);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────── 신청 상세 ───────── */
+
+.stem {
+  color: var(--color-navy);
+  font-size: 16px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.correct,
+.chosen {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: var(--color-white);
+  background: var(--color-success);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chosen {
+  background: var(--color-warning);
+}
+
+.fields {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fields dt {
+  margin-bottom: 4px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.fields dd {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  white-space: pre-wrap;
+}
+
+.fields dd + dt {
+  margin-top: 12px;
+}
+
+.decision {
+  display: grid;
+  gap: 4px;
+}
+
+/* ───────── 결정, 정정 입력 ───────── */
+
+.form {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.form textarea,
+.form select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-white);
+  font: inherit;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.change {
+  color: var(--color-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.confirm {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-peach);
+  border-radius: 12px;
+  background: var(--color-warm-bg);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

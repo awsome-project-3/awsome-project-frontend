@@ -23,3 +23,20 @@ export interface Appeal {
   created_at: string
   decision: AppealDecision | null
 }
+
+/** GET /api/appeals, GET /api/appeals/corrections 항목. 강사와 관리자가 검토할 때 보는 정보 포함 */
+export interface AppealReview extends Appeal {
+  student_name: string
+  chapter_title: string
+  options: { id: number; label: number; body: string; is_correct: boolean; explanation: string | null }[]
+  selected_option_id: number
+  /** 신청한 답의 현재 채점 결과 */
+  is_answer_correct: boolean
+  /** AI 재평가 의견. 만들지 못했으면 null */
+  ai_reeval_summary: string | null
+}
+
+export interface AppealReviewList {
+  waiting_count: number
+  items: AppealReview[]
+}
