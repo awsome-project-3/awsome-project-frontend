@@ -4,6 +4,22 @@ import type { Enrollment } from '../study/types'
 import styles from './course.module.css'
 import type { CourseSummary } from './types'
 
+/** 강의 카드 썸네일 배경. 주황 아이콘이 잘 보이는 연한 색만 씀. 강의 ID 순서로 돌아가며 지정 */
+const THUMBNAIL_COLORS = [
+  'var(--color-cream)',
+  '#e6f0fa', // 하늘
+  '#e3f4ea', // 민트
+  '#eeeafb', // 라벤더
+  '#fdeaea', // 분홍
+  '#fdf6d8', // 레몬
+  '#dff3f1', // 청록
+  '#e9edf3', // 회청
+]
+
+function thumbnailColor(courseId: number): string {
+  return THUMBNAIL_COLORS[(((courseId - 1) % THUMBNAIL_COLORS.length) + THUMBNAIL_COLORS.length) % THUMBNAIL_COLORS.length]
+}
+
 interface CourseItemProps {
   course: CourseSummary
   /** 수강하지 않은 강의면 null */
@@ -17,7 +33,7 @@ interface CourseItemProps {
 export function CourseItem({ course, status, busy, error, onEnroll }: CourseItemProps) {
   return (
     <li className={styles.item}>
-      <div className={styles.thumbnail}>
+      <div className={styles.thumbnail} style={{ background: thumbnailColor(course.id) }}>
         <CourseIcon size={72} />
       </div>
       <div className={styles.itemBody}>
