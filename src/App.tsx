@@ -1,10 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
+import { YoloPage } from './domains/admin/yolo/YoloPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
 import { SignupPage } from './domains/auth/SignupPage'
 import { LandingPage } from './domains/landing/LandingPage'
+import { ExamListPage } from './domains/mock-exam/ExamListPage'
+import { ExamResultPage } from './domains/mock-exam/ExamResultPage'
+import { ExamSessionPage } from './domains/mock-exam/ExamSessionPage'
+import { ExamStartPage } from './domains/mock-exam/ExamStartPage'
+import { ExamYoloProvider } from './domains/mock-exam/yolo/ExamYoloProvider'
 import { PracticeHomePage } from './domains/practice/PracticeHomePage'
 import { PracticeSetPage } from './domains/practice/PracticeSetPage'
 import { DashboardPage } from './domains/study/DashboardPage'
@@ -56,6 +62,41 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <PracticeSetPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/exams"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <ExamListPage />
+              </RequireAuth>
+            }
+          />
+          {/* 시작 전 확인과 응시 화면은 카메라·모델을 함께 씀. 이 묶음을 벗어나면 카메라를 끔 */}
+          <Route
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <ExamYoloProvider />
+              </RequireAuth>
+            }
+          >
+            <Route path="/exams/:examId/start" element={<ExamStartPage />} />
+            <Route path="/exam-sessions/:sessionId" element={<ExamSessionPage />} />
+          </Route>
+          <Route
+            path="/exam-sessions/:sessionId/result"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <ExamResultPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/yolo"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <YoloPage />
               </RequireAuth>
             }
           />
