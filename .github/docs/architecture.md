@@ -24,8 +24,9 @@ src/
     │   └── yolo/        # 응시 중 카메라 자리 확인(브라우저 YOLO 추론)
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
-        ├── monitoring/  # 시스템 상태 화면
-        └── yolo/        # 비전 관제 화면
+        ├── monitoring/     # 시스템 상태 화면
+        ├── harness-rules/  # 하네스 규칙 화면
+        └── yolo/           # 비전 관제 화면
 ```
 
 ### 도메인 내부 파일 배치
@@ -108,6 +109,7 @@ flowchart TB
 | `/exam-sessions/:sessionId` | 모의시험 응시 | `STUDENT` |
 | `/exam-sessions/:sessionId/result` | 모의시험 결과 | `STUDENT` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
+| `/admin/harness-rules` | 하네스 규칙 | `ADMIN` |
 | `/admin/yolo` | 비전 관제. 응시자 자리 상태 | `ADMIN` |
 
 - 시작 전 확인과 응시 화면은 `ExamYoloProvider` 라우트 아래에 두어 카메라·모델을 함께 씀. 자세한 내용은 [모의시험 결정 사항](mock-exam/decisions.md) 참조
