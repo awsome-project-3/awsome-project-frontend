@@ -2,7 +2,11 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Card } from '../../components/Card'
+import { StatusBadge } from '../../components/StatusBadge'
 import { useCurrentUser } from '../auth/useCurrentUser'
+import { fetchExams } from '../mock-exam/api'
+import { formatDateTime } from '../mock-exam/format'
+import type { ExamListItem } from '../mock-exam/types'
 import { fetchCourseChapters } from './api'
 import { CourseCard } from './components/CourseCard'
 import { allSections, summarizeProgress } from './courseProgress'
@@ -60,6 +64,61 @@ function ChapterProgress({ course, completed }: { course: CourseChapters; comple
   )
 }
 
+/** 모의시험 버튼. 진행 중이면 이어서 응시하기, 끝난 응시가 있으면 재응시하기, 없으면 응시하기. 수강 미완료면 없음 */
+function ExamAction({ exam }: { exam: ExamListItem }) {
+  if (exam.in_progress_session_id) {
+    return (
+      <Link className={styles.examButton} to={`/exam-sessions/${exam.in_progress_session_id}`}>
+        이어서 응시하기
+      </Link>
+    )
+  }
+  // 서버도 수강 완료 전 응시 시작을 막음(403 EXAM_COURSE_NOT_COMPLETED)
+  if (!exam.course_completed) return null
+  return (
+    <Link className={styles.examButton} to={`/exams/${exam.exam_id}/start`}>
+      {exam.last_result ? '재응시하기' : '응시하기'}
+    </Link>
+  )
+}
+
+/** 끝난 응시가 있을 때 최근·최고 점수 */
+function ExamScores({ exam }: { exam: ExamListItem }) {
+  const last = exam.last_result
+  if (!last) return null
+  return (
+    <div className={styles.examSummary}>
+      <span className={styles.examTitle}>{exam.title}</span>
+      <dl className={styles.facts}>
+        <div>
+          <dt>최근 점수</dt>
+          <dd>
+            {last.score}점{' '}
+            <StatusBadge tone={last.passed ? 'success' : 'error'} label={last.passed ? '합격' : '불합격'} />
+          </dd>
+        </div>
+        <div>
+          <dt>최고 점수</dt>
+          <dd>{exam.best_score ?? last.score}점</dd>
+        </div>
+        <div>
+          <dt>최근 응시</dt>
+          <dd>
+            {formatDateTime(last.ended_at)}
+            {last.status === 'TIMED_OUT' && ' · 시간 종료'}
+          </dd>
+        </div>
+      </dl>
+      <div className={styles.examActions}>
+        <Link className={styles.emptyAction} to={`/exam-sessions/${last.session_id}/result`}>
+          결과 보기 ›
+        </Link>
+        <ExamAction exam={exam} />
+      </div>
+    </div>
+  )
+}
+
 /** 학습자 홈. 수강 중인 강의와 진도, 내 정보를 한 화면에 표시 */
 export function DashboardPage() {
   const user = useCurrentUser()
@@ -72,6 +131,10 @@ export function DashboardPage() {
   const isNotEnrolled = enrollments.data?.items.length === 0
   // 모의시험은 강의를 모두 수강해야 응시 가능(서버도 403 EXAM_COURSE_NOT_COMPLETED로 막음)
   const examOpen = enrollments.data?.items.some((item) => item.status === 'COMPLETED') ?? false
+  // 시험 목록을 못 불러오면(예: 답안 저장소 503) 기존 안내 카드를 그대로 보여 줌
+  const exams = useApiQuery(enrollments.data && !isNotEnrolled ? 'exams' : null, (signal) => fetchExams(signal))
+  // 홈은 가장 최근에 신청한 강의의 시험 기준
+  const exam = exams.data?.exams.find((item) => item.course_id === courseId) ?? exams.data?.exams[0]
   const course = query.data && loaded ? query.data : null
   const errorMessage = (enrollments.error ?? query.error ?? progressError)?.message
   const summary = course && summarizeProgress(course, completed)
@@ -124,34 +187,40 @@ export function DashboardPage() {
         </Card>
 
         <Card title="모의시험">
-          <EmptyState
-            icon="mock-exam"
-            action={
-              examOpen ? (
-                <Link className={styles.emptyAction} to="/exams">
-                  모의시험 보기 ›
-                </Link>
+          {exam?.last_result ? (
+            <ExamScores exam={exam} />
+          ) : (
+            <EmptyState
+              icon="mock-exam"
+              action={
+                exam && (exam.course_completed || exam.in_progress_session_id) ? (
+                  <ExamAction exam={exam} />
+                ) : examOpen ? (
+                  <Link className={styles.emptyAction} to="/exams">
+                    모의시험 보기 ›
+                  </Link>
+                ) : (
+                  <span className={styles.emptyActionDisabled} aria-disabled="true">
+                    모의시험 보기 ›
+                  </span>
+                )
+              }
+            >
+              {examOpen ? (
+                <>
+                  카메라로 자리를 확인한 뒤
+                  <br />
+                  실전처럼 시험을 풀어 볼 수 있어요.
+                </>
               ) : (
-                <span className={styles.emptyActionDisabled} aria-disabled="true">
-                  모의시험 보기 ›
-                </span>
-              )
-            }
-          >
-            {examOpen ? (
-              <>
-                카메라로 자리를 확인한 뒤
-                <br />
-                실전처럼 시험을 풀어 볼 수 있어요.
-              </>
-            ) : (
-              <>
-                강의를 모두 수강하면
-                <br />
-                모의시험을 볼 수 있어요.
-              </>
-            )}
-          </EmptyState>
+                <>
+                  강의를 모두 수강하면
+                  <br />
+                  모의시험을 볼 수 있어요.
+                </>
+              )}
+            </EmptyState>
+          )}
         </Card>
 
         <Card title="진도 보기">

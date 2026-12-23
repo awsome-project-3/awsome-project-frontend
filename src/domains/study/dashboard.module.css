@@ -168,6 +168,44 @@
   cursor: not-allowed;
 }
 
+/* 모의시험 */
+.examSummary {
+  display: grid;
+  gap: 4px;
+}
+
+.examTitle {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.examActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.examButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--color-apricot);
+  border-radius: 8px;
+  color: var(--color-navy);
+  background: var(--color-apricot);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.examButton:hover {
+  border-color: var(--color-tangerine);
+  background: var(--color-tangerine);
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
