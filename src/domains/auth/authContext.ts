@@ -4,6 +4,8 @@ import type { CurrentUser, LoginRequest } from './types'
 export interface AuthState {
   /** 로그인한 사용자. 확인 전이면 undefined, 비로그인이면 null */
   user: CurrentUser | null | undefined
+  /** 직접 로그아웃한 상태. 다음 로그인 때 이전 화면 대신 역할별 첫 화면으로 이동 */
+  loggedOut: boolean
   login: (payload: LoginRequest) => Promise<CurrentUser>
   logout: () => Promise<void>
 }
