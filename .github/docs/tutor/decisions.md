@@ -130,7 +130,7 @@ sequenceDiagram
 | 대화 목록 | 강의별 대화 ID를 `localStorage`에 저장 | `tutorStorage.ts`, `useTutorConversation.ts` |
 
 - 대화 기록의 `harness_event_id`, `block_report_id`와 `answer_source`는 백엔드 PR #34 병합 후 제공. 그 전에는 출처를 표시하지 않고 차단 신고는 방금 받은 답변에서만 가능
-- 관리자 검토는 백엔드 PR #42에서 구현. 검토 화면은 [하네스 차단 기록](https://github.com/awsome-project-3/awsome-project-frontend/issues/13)에서 제공
+- 관리자 검토는 백엔드 PR #42에서 구현. 검토 화면은 [하네스 차단 기록](../admin/harness-events/decisions.md)에서 제공
 
 ## 7. 남은 작업
 
