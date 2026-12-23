@@ -64,11 +64,11 @@ export function StudyHomePage() {
 | --- | --- | --- | --- |
 | 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험 카드는 `/exams` 링크, AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
-| 3 | 진도 보기 | `scores` | 준비 중 |
+| 3 | 진도 보기 | `scores` | 구현. `/progress`, 가장 최근에 신청한 강의 기준. 단원별 진도와 정답률(AI 질문하기 최근 풀이, 최근 모의시험 단원별), AI 질문하기 정답률(완료 단원 누적 답안)·모의시험 최고 점수·튜터 질문 수·연속 학습일(`GET /api/courses/{id}/stats`, `GET /api/exams`), 모의시험 요약 카드(최근·최고 점수, 응시 버튼), 약점 단원과 규칙 기반 학습 제안(최근 모의시험 단원별 정답률 기준, 70% 미만 강조) |
 | 4 | AI 질문 | `ai-question` | 구현. `/practice`, [AI가 질문하기 결정 사항](../practice/decisions.md) 참조 |
 | 5 | 이의신청 내역 | `appeals` | 구현. `/appeals`, [이의신청 결정 사항](../appeal/decisions.md) 참조 |
 | 6 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
-| 7 | 내 정보 | `my-info` | 준비 중 |
+| 7 | 내 정보 | `my-info` | 구현. `/my-info`, 홈의 내 정보 카드와 같은 내용(이름·이메일, 완료 단원·섹션, 남은 학습 시간). `MyInfoSummary` 공용 |
 
 ## 2. 데이터 흐름
 

@@ -9,6 +9,7 @@ import { formatDateTime } from '../mock-exam/format'
 import type { ExamListItem } from '../mock-exam/types'
 import { fetchCourseChapters } from './api'
 import { CourseCard } from './components/CourseCard'
+import { MyInfoSummary } from './components/MyInfoSummary'
 import { allSections, summarizeProgress } from './courseProgress'
 import styles from './dashboard.module.css'
 import type { StudyMenuKey } from './layout/studyMenu'
@@ -17,13 +18,6 @@ import { StudyMenuIcon } from './layout/StudyMenuIcon'
 import type { CourseChapters } from './types'
 import { useMyEnrollments } from './useMyEnrollments'
 import { useStudyProgress } from './useStudyProgress'
-
-function formatMinutes(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) return `${rest}분`
-  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
-}
 
 /** 표시할 내용이 없거나 아직 구현하지 않은 카드 안내. action은 안내 아래 이동 링크 */
 function EmptyState({ icon, children, action }: { icon: StudyMenuKey; children: ReactNode; action?: ReactNode }) {
@@ -166,24 +160,7 @@ export function DashboardPage() {
         </section>
 
         <Card title="내 정보">
-          <div className={styles.profile}>
-            <strong>{user.nickname}</strong>
-            <span>{user.email}</span>
-          </div>
-          <dl className={styles.facts}>
-            <div>
-              <dt>완료한 단원</dt>
-              <dd>{summary ? `${summary.completedChapters} / ${summary.totalChapters}` : '-'}</dd>
-            </div>
-            <div>
-              <dt>완료한 섹션</dt>
-              <dd>{summary ? `${summary.completedSections} / ${summary.totalSections}` : '-'}</dd>
-            </div>
-            <div>
-              <dt>남은 학습 시간</dt>
-              <dd>{remainingMinutes === null ? '-' : formatMinutes(remainingMinutes)}</dd>
-            </div>
-          </dl>
+          <MyInfoSummary summary={summary} remainingMinutes={remainingMinutes} />
         </Card>
 
         <Card title="모의시험">

@@ -1,0 +1,363 @@
+/* 진도 보기. 색은 서비스 공통 토큰(주황·남색)을 씀 */
+
+.title {
+  color: var(--color-navy);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.lead {
+  margin: 6px 0 20px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.status {
+  padding: 48px 24px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  text-align: center;
+}
+
+.error {
+  margin-bottom: 16px;
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+/* 상단 숫자 카드 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.statLabel {
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.statValue {
+  color: var(--color-navy);
+  font-size: 24px;
+}
+
+.statUnit {
+  margin-left: 4px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+/* 단원별 진도 + 오른쪽 카드 */
+/* 왼쪽(단원별 진도, 모의시험)과 오른쪽(약점 단원, 코치 제안)을 같은 행에 두어 높이를 맞춤 */
+.middle {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sectionHeader h2,
+.panel h2 {
+  color: var(--color-navy);
+  font-size: 16px;
+}
+
+.chart {
+  padding: 22px 20px;
+  border: 1px solid var(--color-peach);
+  border-radius: 16px;
+  background: var(--color-warm-bg);
+}
+
+.chartList {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+  list-style: none;
+}
+
+.chartList li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(0, 1.4fr) 44px 76px 64px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.chartTitle {
+  overflow: hidden;
+  color: var(--color-navy);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-orange);
+}
+
+.chartPercent {
+  color: var(--color-text-sub);
+  text-align: right;
+}
+
+.chartList .chartHead {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.chartHead span:nth-child(n + 4) {
+  text-align: right;
+}
+
+/* 정답률 칸. 숫자는 모두 같은 색, 기록 없음(-)만 흐리게 */
+.rate,
+.rateValue {
+  font-weight: 700;
+  text-align: right;
+}
+
+.rate {
+  color: var(--color-placeholder);
+}
+
+.rateValue {
+  color: var(--color-navy);
+}
+
+.examCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.examCard .sectionHeader {
+  margin-bottom: 0;
+}
+
+.examCard > h2 {
+  color: var(--color-navy);
+  font-size: 16px;
+}
+
+.examFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.examFacts div {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.examFacts dt {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.examFacts dd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.examFacts strong {
+  color: var(--color-navy);
+  font-size: 20px;
+}
+
+.examActions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 같은 행 왼쪽 카드와 높이가 같음. 버튼은 맨 아래에 붙여 왼쪽 카드의 버튼 줄과 맞춤 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.pill,
+.pillWeak {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill {
+  color: var(--color-navy);
+  background: var(--color-surface);
+}
+
+.pillWeak {
+  color: var(--color-error);
+  background: #fdecec;
+}
+
+/* 배지와 떨어뜨려 단원 이름·설명을 아래로 */
+.panelTitle {
+  margin-top: 14px;
+  color: var(--color-navy);
+  font-size: 16px;
+}
+
+.coach {
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 약점 단원·코치 제안 버튼은 같은 색·같은 크기 */
+.panel .panelButton {
+  min-width: 180px;
+  margin-top: auto;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+
+.panel .coachButton:disabled {
+  border-color: var(--color-navy);
+  color: var(--color-white);
+  background: var(--color-navy);
+  opacity: 0.6;
+}
+
+/* 공통 Button outline 규칙(hover 흰 배경 포함)보다 우선하도록 두 클래스로 지정 */
+.panel .coachButton,
+.panel .coachButton:hover:not(:disabled) {
+  border-color: var(--color-navy);
+  color: var(--color-white);
+  background: var(--color-navy);
+  font-weight: 700;
+}
+
+.panel .coachButton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+/* 단원 목록 */
+.list {
+  padding: 22px 20px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.list ul {
+  list-style: none;
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 96px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.listText {
+  display: grid;
+  gap: 2px;
+}
+
+.listText strong {
+  color: var(--color-navy);
+  font-size: 14px;
+}
+
+.listText .lockedTitle {
+  color: var(--color-placeholder);
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.done {
+  color: var(--color-success);
+}
+
+.studying {
+  background: var(--color-orange);
+}
+
+.ready,
+.locked {
+  border: 1.5px solid var(--color-placeholder);
+}
+
+@media (max-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .examFacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .middle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

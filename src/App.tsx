@@ -22,6 +22,8 @@ import { ExamYoloProvider } from './domains/mock-exam/yolo/ExamYoloProvider'
 import { PracticeHomePage } from './domains/practice/PracticeHomePage'
 import { PracticeSetPage } from './domains/practice/PracticeSetPage'
 import { DashboardPage } from './domains/study/DashboardPage'
+import { MyInfoPage } from './domains/study/MyInfoPage'
+import { ProgressPage } from './domains/study/ProgressPage'
 import { StudyHomePage } from './domains/study/StudyHomePage'
 import { StudySessionPage } from './domains/study/StudySessionPage'
 
@@ -62,6 +64,22 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <StudySessionPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/my-info"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <MyInfoPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/progress"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <ProgressPage />
               </RequireAuth>
             }
           />
