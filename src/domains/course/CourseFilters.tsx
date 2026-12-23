@@ -17,13 +17,15 @@ const SORTS: readonly { value: CourseSort; label: string }[] = [
 interface CourseFiltersProps {
   value: CourseListParams
   onChange: (value: CourseListParams) => void
-  /** 백엔드 검색·필터가 생기기 전까지 모양만 표시 */
-  disabled?: boolean
+  /** 정렬·분류는 백엔드에 데이터가 생기기 전까지 모양만 표시. 검색은 항상 사용 가능 */
+  filtersDisabled?: boolean
 }
 
-export function CourseFilters({ value, onChange, disabled = false }: CourseFiltersProps) {
+const PREPARING = '정렬과 분류는 준비 중이에요'
+
+export function CourseFilters({ value, onChange, filtersDisabled = false }: CourseFiltersProps) {
   return (
-    <fieldset className={styles.filters} disabled={disabled} title={disabled ? '검색과 필터는 준비 중이에요' : undefined}>
+    <fieldset className={styles.filters}>
       <legend className={styles.srOnly}>강의 검색과 필터</legend>
       <div className={styles.searchRow}>
         <label className={styles.search}>
@@ -35,6 +37,7 @@ export function CourseFilters({ value, onChange, disabled = false }: CourseFilte
             type="search"
             aria-label="강의 검색"
             placeholder="배우고 싶은 강의를 검색해 보세요"
+            maxLength={100}
             value={value.keyword}
             onChange={(e) => onChange({ ...value, keyword: e.target.value })}
           />
@@ -42,6 +45,8 @@ export function CourseFilters({ value, onChange, disabled = false }: CourseFilte
         <select
           className={styles.sort}
           aria-label="정렬"
+          disabled={filtersDisabled}
+          title={filtersDisabled ? PREPARING : undefined}
           value={value.sort}
           onChange={(e) => onChange({ ...value, sort: e.target.value as CourseSort })}
         >
@@ -59,6 +64,8 @@ export function CourseFilters({ value, onChange, disabled = false }: CourseFilte
             type="button"
             className={styles.category}
             aria-pressed={value.category === category.value}
+            disabled={filtersDisabled}
+            title={filtersDisabled ? PREPARING : undefined}
             onClick={() => onChange({ ...value, category: category.value })}
           >
             {category.label}

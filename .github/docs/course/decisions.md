@@ -8,7 +8,7 @@
 | 코드 위치 | `src/domains/course/` |
 | 경로 | `/courses` |
 | 디자인 | Figma `[예시] 모든 강의` |
-| 현재 상태 | 화면과 수강 신청 API 연결 완료. 강의 목록은 임시 데이터, 검색·필터는 모양만 표시 |
+| 현재 상태 | 강의 목록(`GET /api/courses`)·검색·수강 신청 API 연결 완료. 정렬·분류는 모양만 표시 |
 | 최종 수정 | 2026-12-23 |
 
 ## 1. 구조
@@ -54,13 +54,13 @@ flowchart TB
 
 | API | 변경 위치 |
 | --- | --- |
-| 전체 강의 조회 | `api.ts`의 `fetchCourses()`에서 `/courses` 호출, `TEMPORARY_COURSES` 삭제. 응답이 다르면 `types.ts` 수정 |
-| 검색·정렬·분류 | `CourseListPage`의 `<CourseFilters disabled>`에서 `disabled` 제거. 검색어는 입력이 멈춘 뒤 요청하도록 지연 처리 추가 |
+| 정렬·분류 | `CourseListPage`의 `<CourseFilters filtersDisabled>`에서 `filtersDisabled` 제거하고 `fetchCourses()`에서 `sort`, `category`를 쿼리로 전달 |
 | 분류 목록 | `CourseFilters`의 `CATEGORIES`와 `types.ts`의 `CourseCategory`를 백엔드 값에 맞춤 |
 
 ## 5. 남은 작업
 
-- [ ] 전체 강의 조회 API 연결
-- [ ] 검색·정렬·분류 연결
+- [x] 전체 강의 조회 API 연결
+- [x] 검색 연결. `keyword`로 강의 이름·코드 부분 일치, 입력이 멈추고 300ms 뒤 요청
+- [ ] 정렬·분류 연결(백엔드에 분류·인기 데이터 필요)
 - [ ] 강의가 많아지면 페이지 번호 추가
 - [ ] 난이도 등 카드에 추가로 표시할 정보 결정

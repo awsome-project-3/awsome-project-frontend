@@ -97,7 +97,7 @@
   background: var(--color-navy);
 }
 
-.filters:disabled :is(input, select, button) {
+.filters :is(select, button):disabled {
   opacity: 1;
   cursor: default;
 }
