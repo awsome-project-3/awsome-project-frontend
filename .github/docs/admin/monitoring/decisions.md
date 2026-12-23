@@ -56,7 +56,7 @@ export function UsersPage() {
 
 | 순서 | 메뉴 | `activeMenu` | 상태 |
 | --- | --- | --- | --- |
-| 1 | 운영 | `operations` | 준비 중 |
+| 1 | 운영 | `operations` | 구현. [결정 사항](../dashboard/decisions.md) |
 | 2 | 사용자·권한 관리 | `users` | 준비 중 |
 | 3 | 콘텐츠 관리 | `contents` | 준비 중 |
 | 4 | 하네스 규칙 | `harness-rules` | 준비 중 |
@@ -213,7 +213,7 @@ flowchart LR
 ## 7. 남은 작업
 
 - [ ] 백엔드 API 형식 합의와 연결
-- [ ] 운영 대시보드 구현과 관리자 로그인 후 첫 화면 연결
+- [x] 운영 대시보드 구현과 관리자 로그인 후 첫 화면 연결
 - [ ] 라우터 도입 방식 팀 합의
 - [x] 로그인 연동 후 헤더에 실제 관리자 이름 표시
 - [ ] Grafana · CloudWatch · Argo CD · n8n · 트레이스 주소 설정

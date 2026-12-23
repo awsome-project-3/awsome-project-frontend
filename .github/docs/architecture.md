@@ -116,6 +116,7 @@ flowchart TB
 | `/exams/:examId/start` | 모의시험 시작 전 확인. 카메라 자리 확인 | `STUDENT` |
 | `/exam-sessions/:sessionId` | 모의시험 응시 | `STUDENT` |
 | `/exam-sessions/:sessionId/result` | 모의시험 결과 | `STUDENT` |
+| `/admin` | 관리자 대시보드(운영 메뉴). 관리자 로그인 후 첫 화면 | `ADMIN` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
 | `/admin/harness-rules` | 하네스 규칙 | `ADMIN` |
 | `/admin/harness-events` | 하네스 차단 기록 | `ADMIN` |
