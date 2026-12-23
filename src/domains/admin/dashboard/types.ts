@@ -31,6 +31,14 @@ export interface AuditItem {
   occurred_at: string
 }
 
+/** GET /api/admin/audit-logs 응답 항목 */
+export interface AuditLog extends AuditItem {
+  reason: string | null
+  /** 규칙 변경과 문제 정정에만 있음 */
+  before_value: unknown
+  after_value: unknown
+}
+
 export interface Dashboard {
   generated_at: string
   learners: { active_today: number; total: number }

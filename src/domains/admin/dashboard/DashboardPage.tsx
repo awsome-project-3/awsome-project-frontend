@@ -61,7 +61,14 @@ function ModelShareCard({ usage }: { usage: AiUsage[] }) {
 
 function AuditCard({ logs, now }: { logs: AuditItem[]; now: string }) {
   return (
-    <Card title="최근 감사 로그">
+    <Card
+      title="최근 감사 로그"
+      action={
+        <Link className={styles.more} to="/admin/audit-logs">
+          감사 로그 보기 ›
+        </Link>
+      }
+    >
       {logs.length === 0 ? (
         <p className={styles.empty}>아직 기록이 없어요</p>
       ) : (

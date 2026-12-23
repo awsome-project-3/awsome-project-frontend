@@ -1,9 +1,8 @@
 import { Button } from '../../../../components/Button'
-import { ExternalLink } from '../../../../components/ExternalLink'
 import { SegmentedControl } from '../../../../components/SegmentedControl'
-import { EXTERNAL_LINKS } from '../externalLinks'
 import styles from '../monitoring.module.css'
 import type { TimeRange } from '../types'
+import { GrafanaButton } from './GrafanaButton'
 
 const RANGE_OPTIONS: readonly { value: TimeRange; label: string }[] = [
   { value: '15m', label: '15분' },
@@ -33,12 +32,12 @@ export function MonitoringToolbar({
         <Button aria-pressed={autoRefresh} aria-label="15초마다 자동 새로고침" onClick={onToggleAutoRefresh}>
           {autoRefresh ? '↻ 15초마다' : '자동 갱신 꺼짐'}
         </Button>
-        <ExternalLink variant="button" href={EXTERNAL_LINKS.grafana}>
+        <GrafanaButton variant="button" dashboard="awsome-service">
           Grafana
-        </ExternalLink>
-        <ExternalLink variant="button" href={EXTERNAL_LINKS.cloudwatch}>
+        </GrafanaButton>
+        <GrafanaButton variant="button" dashboard="awsome-aws">
           CloudWatch
-        </ExternalLink>
+        </GrafanaButton>
       </div>
     </div>
   )

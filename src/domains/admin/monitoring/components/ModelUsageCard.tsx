@@ -7,8 +7,19 @@ import type { ModelUsage } from '../types'
 const COLORS = ['var(--color-info)', 'var(--color-success)', 'var(--color-placeholder)']
 const GAP_PERCENT = 0.6
 
+/** 모델 이름과 용도를 두 줄로 표시. 예: OpenAI · gpt-5.4-mini / 답변 검사 */
+function ModelName({ model }: { model: string }) {
+  const [name, usage] = model.split(/ \(|\)$/)
+  return (
+    <span className={styles.modelName}>
+      {name}
+      {usage && <small>{usage}</small>}
+    </span>
+  )
+}
+
 const COLUMNS: readonly DataTableColumn<ModelUsage>[] = [
-  { key: 'model', header: '모델', width: '49%', render: (row) => row.model },
+  { key: 'model', header: '모델', width: '49%', render: (row) => <ModelName model={row.model} /> },
   { key: 'error', header: '오류율', width: '23%', render: (row) => (row.error_percent === null ? NO_VALUE : `${row.error_percent.toFixed(1)}%`) },
   {
     key: 'latency',
@@ -56,7 +67,7 @@ export function ModelUsageCard({ models, requestCount }: ModelUsageCardProps) {
           {models.map((model, index) => (
             <li key={model.model}>
               <span className={styles.legendSquare} style={{ background: COLORS[index % COLORS.length] }} aria-hidden="true" />
-              <span>{model.model}</span>
+              <ModelName model={model.model} />
               <strong>{model.share_percent}%</strong>
             </li>
           ))}

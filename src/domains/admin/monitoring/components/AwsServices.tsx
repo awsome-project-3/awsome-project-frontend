@@ -1,11 +1,10 @@
 import { Card } from '../../../../components/Card'
-import { ExternalLink } from '../../../../components/ExternalLink'
 import { StatusBadge } from '../../../../components/StatusBadge'
 import { Tag } from '../../../../components/Tag'
-import { EXTERNAL_LINKS } from '../externalLinks'
 import { HEALTH, NO_VALUE } from '../format'
 import styles from '../monitoring.module.css'
 import type { AwsService } from '../types'
+import { GrafanaButton } from './GrafanaButton'
 
 export function AwsServices({ services }: { services: AwsService[] }) {
   return (
@@ -23,7 +22,7 @@ export function AwsServices({ services }: { services: AwsService[] }) {
                 <strong>{metric.value ?? NO_VALUE}</strong>
               </div>
             ))}
-            <ExternalLink href={EXTERNAL_LINKS.cloudwatch}>로그 보기</ExternalLink>
+            <GrafanaButton dashboard="awsome-aws">그래프 보기</GrafanaButton>
           </li>
         ))}
       </ul>
