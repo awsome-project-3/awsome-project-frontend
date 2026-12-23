@@ -105,7 +105,7 @@ function RulesCard({ harness }: { harness: Dashboard['harness'] }) {
       title="하네스 규칙 요약"
       action={
         <Link className={styles.more} to="/admin/harness-rules">
-          하네스 규칙 보기
+          하네스 규칙 보기 ›
         </Link>
       }
     >

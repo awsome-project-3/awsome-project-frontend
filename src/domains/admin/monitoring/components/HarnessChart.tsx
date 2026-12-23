@@ -1,9 +1,8 @@
 import { Card } from '../../../../components/Card'
 import styles from '../monitoring.module.css'
-import type { HarnessStats } from '../types'
+import type { HarnessRuleStat } from '../types'
 
-export function HarnessChart({ harness }: { harness: HarnessStats }) {
-  const { rules, suggestions } = harness
+export function HarnessChart({ rules }: { rules: HarnessRuleStat[] }) {
   const maxBlocked = Math.max(1, ...rules.map((rule) => rule.blocked))
   const totalBlocked = rules.reduce((sum, rule) => sum + rule.blocked, 0)
   const totalFalsePositive = rules.reduce((sum, rule) => sum + rule.false_positive, 0)
@@ -41,16 +40,6 @@ export function HarnessChart({ harness }: { harness: HarnessStats }) {
           </li>
         ))}
       </ul>
-      {suggestions.length > 0 && (
-        <div className={styles.suggestion}>
-          <strong>개선 제안 {suggestions.length}건</strong>
-          {suggestions.map((suggestion) => (
-            <p key={suggestion}>{suggestion}</p>
-          ))}
-          {/* 하네스 규칙 화면 구현 후 링크로 변경 */}
-          <span title="준비 중인 화면이에요">하네스 규칙에서 검토 ›</span>
-        </div>
-      )}
     </Card>
   )
 }

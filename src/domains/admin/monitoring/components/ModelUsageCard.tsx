@@ -1,6 +1,6 @@
 import { Card } from '../../../../components/Card'
 import { DataTable, type DataTableColumn } from '../../../../components/DataTable'
-import { formatDuration, formatNumber } from '../format'
+import { formatDuration, formatNumber, NO_VALUE } from '../format'
 import styles from '../monitoring.module.css'
 import type { ModelUsage } from '../types'
 
@@ -9,12 +9,12 @@ const GAP_PERCENT = 0.6
 
 const COLUMNS: readonly DataTableColumn<ModelUsage>[] = [
   { key: 'model', header: '모델', width: '49%', render: (row) => row.model },
-  { key: 'error', header: '오류율', width: '23%', render: (row) => `${row.error_percent.toFixed(1)}%` },
+  { key: 'error', header: '오류율', width: '23%', render: (row) => (row.error_percent === null ? NO_VALUE : `${row.error_percent.toFixed(1)}%`) },
   {
     key: 'latency',
     header: '지연 p95',
     render: (row) => (
-      <span className={row.status === 'ok' ? undefined : styles.warningText}>{formatDuration(row.p95_latency_ms)}</span>
+      <span className={row.status === 'delayed' ? styles.warningText : undefined}>{formatDuration(row.p95_latency_ms)}</span>
     ),
   },
 ]
@@ -62,8 +62,8 @@ export function ModelUsageCard({ models, requestCount }: ModelUsageCardProps) {
           ))}
         </ul>
       </div>
-      <DataTable label="모델별 오류율과 지연" columns={COLUMNS} rows={models} rowKey={(row) => row.model} />
-      <p className={styles.caption}>오늘 {formatNumber(requestCount)}회 · 모두 LiteLLM 경유</p>
+      <DataTable label="모델별 오류율과 지연" columns={COLUMNS} rows={models} rowKey={(row) => row.model} emptyText="오늘 호출한 모델이 없어요" />
+      <p className={styles.caption}>오늘 {formatNumber(requestCount)}회 · 모두 LiteLLM 경유 · 오류율과 지연은 최근 24시간</p>
     </Card>
   )
 }

@@ -3,28 +3,12 @@ import { Card } from '../../../components/Card'
 import { DataTable } from '../../../components/DataTable'
 import type { DataTableColumn } from '../../../components/DataTable'
 import { StatusBadge } from '../../../components/StatusBadge'
-import { Tag } from '../../../components/Tag'
-import { HEALTH } from '../monitoring/format'
-import type { HealthStatus } from '../monitoring/types'
+import { formatClock, HEALTH } from '../monitoring/format'
+import type { ServiceSummary } from '../monitoring/types'
+import { useMonitoring } from '../monitoring/useMonitoring'
 import styles from './dashboard.module.css'
 
-interface ServiceStatus {
-  name: string
-  status: HealthStatus
-  load: string
-  version: string
-}
-
-/** 예시 값. 운영 환경의 지표를 수집하면 시스템 상태 API 값으로 교체. */
-const SAMPLE_SERVICES: ServiceStatus[] = [
-  { name: 'API (FastAPI)', status: 'ok', load: 'p95 120ms', version: 'v1.4.2' },
-  { name: 'AI 튜터 (LangGraph)', status: 'ok', load: 'p95 1.9s', version: 'graph v3' },
-  { name: 'RAG 검색', status: 'ok', load: 'p95 0.5s', version: '-' },
-  { name: 'RDS PostgreSQL', status: 'ok', load: 'CPU 32%', version: '16.4' },
-  { name: 'LiteLLM', status: 'delayed', load: '답변 검사 p95 4.8s', version: 'v1.52' },
-]
-
-const COLUMNS: readonly DataTableColumn<ServiceStatus>[] = [
+const COLUMNS: readonly DataTableColumn<ServiceSummary>[] = [
   { key: 'name', header: '서비스', width: '34%', render: (row) => row.name },
   {
     key: 'status',
@@ -32,24 +16,36 @@ const COLUMNS: readonly DataTableColumn<ServiceStatus>[] = [
     width: '18%',
     render: (row) => <StatusBadge tone={HEALTH[row.status].tone} label={HEALTH[row.status].label} />,
   },
-  { key: 'load', header: '지연·부하', width: '30%', render: (row) => row.load },
-  { key: 'version', header: '버전', render: (row) => row.version },
+  { key: 'load', header: '지연·부하', width: '27%', render: (row) => row.load ?? '최근 호출 없음' },
+  { key: 'version', header: '버전', render: (row) => row.version ?? '-' },
 ]
 
+/** 시스템 상태 화면과 같은 API의 핵심 서비스 요약. 15초마다 갱신 */
 export function SystemStatusCard() {
+  const { data, error } = useMonitoring()
+
   return (
     <Card
       title="시스템 상태"
       action={
-        <div className={styles.cardAction}>
-          <Tag>예시 데이터</Tag>
-          <Link className={styles.more} to="/admin/monitoring">
-            시스템 상태 보기
-          </Link>
-        </div>
+        <Link className={styles.more} to="/admin/monitoring">
+          시스템 상태 보기 ›
+        </Link>
       }
     >
-      <DataTable label="서비스별 상태 예시" columns={COLUMNS} rows={SAMPLE_SERVICES} rowKey={(row) => row.name} />
+      {data ? (
+        <>
+          <DataTable label="서비스별 상태" columns={COLUMNS} rows={data.services} rowKey={(row) => row.name} />
+          <p className={styles.caption} role={error ? 'alert' : undefined}>
+            {formatClock(data.generated_at)} 기준 · 지연은 최근 24시간 p95
+            {error && ' · 최신 값을 불러오지 못했어요'}
+          </p>
+        </>
+      ) : (
+        <p className={styles.empty} role={error ? 'alert' : 'status'}>
+          {error ? '시스템 상태를 불러오지 못했어요' : '시스템 상태를 불러오고 있어요'}
+        </p>
+      )}
     </Card>
   )
 }

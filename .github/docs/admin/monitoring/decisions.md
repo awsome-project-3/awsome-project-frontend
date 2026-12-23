@@ -8,8 +8,8 @@
 | 코드 위치 | `src/domains/admin/monitoring/` |
 | 경로 | `/admin/monitoring`. `ADMIN` 역할만 진입(`RequireAuth`) |
 | 디자인 | Figma `awsome-project-3` > 레퍼런스 페이지 > 시스템 상태 |
-| 현재 상태 | UI 구현 완료, 데이터는 예시 값(`mockData.ts`) |
-| 최종 수정 | 2026-12-22 |
+| 현재 상태 | 백엔드 API의 실제 값 표시 |
+| 최종 수정 | 2026-12-24 |
 
 ## 1. 폴더 구조
 
@@ -24,7 +24,7 @@ flowchart TB
   Layout --> Site["<b>src/components/layout/</b><br/>SiteLayout<br/>공통 헤더 · 푸터"]
   Parts --> Common["<b>src/components/</b><br/>Card · Button · DataTable 등<br/>공통 UI"]
   Hook --> Api["<b>api.ts</b><br/>fetchMonitoringOverview()"]
-  Api --> Mock["<b>mockData.ts</b><br/>createMockOverview()"]
+  Api --> Server["<b>FastAPI</b><br/>/api/admin/monitoring/overview"]
 ```
 
 | 위치 | 넣는 것 | 넣지 않는 것 |
@@ -76,17 +76,17 @@ sequenceDiagram
   participant Page as MonitoringPage
   participant Hook as useMonitoring()
   participant Api as api.ts
-  participant Server as FastAPI (예정)
+  participant Server as FastAPI
 
   Admin->>Page: 화면 진입
   Page->>Hook: 상태 구독
   Hook->>Api: fetchMonitoringOverview(range)
-  Api-->>Server: 현재는 createMockOverview(range)로 대체
-  Api->>Hook: MonitoringOverview
+  Api->>Server: GET /api/admin/monitoring/overview
+  Server->>Hook: MonitoringOverview
   Hook->>Page: data · error
   Page->>Admin: 카드 표시
 
-  loop 30초마다 (자동 새로고침이 켜진 동안)
+  loop 15초마다 (자동 새로고침이 켜져 있고 이 탭을 보는 동안)
     Hook->>Api: fetchMonitoringOverview(range)
     Api->>Hook: MonitoringOverview
   end
@@ -96,16 +96,14 @@ sequenceDiagram
   Hook->>Api: fetchMonitoringOverview(range)
 
   Admin->>Page: 확인 처리
-  Page->>Hook: acknowledge()
-  Hook->>Api: acknowledgeSummary()
+  Page->>Hook: acknowledge() 이 화면에서만 표시
 ```
 
 | 함수 | 파일 | 역할 |
 | --- | --- | --- |
 | `useMonitoring()` | `useMonitoring.ts` | 조회 기간, 자동 새로고침, 오류, 확인 처리 상태 관리 |
 | `fetchMonitoringOverview(range)` | `api.ts` | 화면 전체 데이터 조회 |
-| `acknowledgeSummary()` | `api.ts` | 현재 상태 알림 확인 처리 |
-| `createMockOverview(range)` | `mockData.ts` | 예시 데이터 생성. API 연결 후 삭제 |
+| `PanZoom` | `src/components/PanZoom.tsx` | 그림 확대·축소·이동·전체 화면 |
 | `formatDeployedAt()` · `formatEventAt()` | `format.ts` | 서울 시간 기준 시각 표시 |
 
 ## 3. 화면 상태
@@ -129,28 +127,27 @@ stateDiagram-v2
 
 ## 4. 지표 출처
 
-**지표 조회**
-
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 50, "rankSpacing": 70, "padding": 18, "diagramPadding": 24, "htmlLabels": true}, "themeVariables": {"fontSize": "15px"}}}%%
 flowchart LR
-  Apps["api · mcp · LiteLLM"] --> Prom["Prometheus"]
-  Svc["ALB · RDS · Redis<br/>Lambda · Bedrock"] --> CW["CloudWatch"]
-  Prom --> Backend["FastAPI<br/>모니터링 API (예정)"]
-  CW --> Backend
-  Argo["Argo CD"] --> Backend
-  Backend --> Hook["useMonitoring()"]
-  Hook --> UI["시스템 상태 화면"]
+  Prom["<b>Prometheus</b><br/>파드 · API · AI 모델 · 알람"] --> Backend["<b>FastAPI</b><br/>모니터링 API"]
+  CW["<b>CloudWatch</b><br/>ALB · RDS · Lambda · Bedrock · 알람"] --> Backend
+  DB[("<b>PostgreSQL · Redis</b><br/>비용 · 차단 기록 · 메모리")] --> Backend
+  Backend ==>|"15초마다"| Hook["<b>useMonitoring()</b>"] ==> UI["<b>시스템 상태 화면</b>"]
+
+  class Prom,CW ops
+  class DB data
+  class Backend comp
+  class Hook,UI edge
+  classDef edge fill:#E6F1FB,stroke:#185FA5,color:#0C447C,stroke-width:1.5px
+  classDef ops fill:#E1F5EE,stroke:#0F6E56,color:#085041,stroke-width:1.5px
+  classDef comp fill:#EEEDFE,stroke:#534AB7,color:#3C3489,stroke-width:1.5px
+  classDef data fill:#FAEEDA,stroke:#854F0B,color:#633806,stroke-width:1.5px
 ```
 
-**알람 전달**
+**범례** 초록 = 지표 저장소 · 주황 = 데이터 · 보라 = 백엔드 · 파랑 = 프론트 · 굵은 선: 화면 갱신
 
-```mermaid
-flowchart LR
-  Prom["Prometheus 알람"] --> N8n["n8n"]
-  CW["CloudWatch 알람"] --> N8n
-  N8n --> Slack["Slack"]
-  N8n --> Mail["이메일"]
-```
+알람 발송(Slack, 이메일)은 구성하지 않음. 화면에는 발생과 해소 기록만 표시.
 
 브라우저는 Prometheus와 CloudWatch를 직접 호출하지 않음. 클러스터 내부 주소와 AWS 자격 증명을 브라우저에 노출하지 않기 위해 백엔드를 거침.
 
@@ -161,13 +158,13 @@ flowchart LR
 | 서비스 연결 상태 | `ServiceTopology` | Prometheus · CloudWatch | – |
 | 추이 그래프 | `TrendChart` | Prometheus · CloudWatch | M-1 · M-2 |
 | 리소스 사용률 | `ResourceGauges` | Prometheus · CloudWatch · LiteLLM 비용 | M-1 · M-3 |
-| AI 튜터 응답 구간 | `TutorTraceCard` | OTel 트레이스 | – |
+| AI 튜터 응답 구간 | `TutorTraceCard` | Prometheus (백엔드 지표) | – |
 | EKS 워크로드 | `ClusterWorkloads` | Prometheus | M-2 |
-| 배포 버전 | `Deployments` | Argo CD · 프론트 배포 · Alembic | 최소 기준 |
+| 배포 버전 | `Deployments` | Prometheus · Alembic | 최소 기준 |
 | AWS 서비스 | `AwsServices` | CloudWatch | M-1 |
 | LLM 비용 · 모델 | `LlmCostCard` · `ModelUsageCard` | LiteLLM · `cost_daily` | M-3 |
 | 하네스 차단·오탐 | `HarnessChart` | `harness_events` · `guardrail_decisions` | M-3 |
-| 알람 · 알림 이력 | `AlarmTable` · `AlarmHistory` | Prometheus · CloudWatch · n8n | M-1 · M-4 |
+| 알람 · 알람 이력 | `AlarmTable` · `AlarmHistory` | Prometheus · CloudWatch | M-1 · M-4 |
 
 ## 5. 결정 사항
 
@@ -179,8 +176,13 @@ flowchart LR
 | 그래프는 라이브러리 없이 SVG로 구현 | 그래프 종류가 적고, 피그마 모양과 색을 그대로 맞추기 쉬움 |
 | 스타일은 CSS Modules와 `index.css` 색상 변수 사용 | 추가 패키지 없이 클래스 이름 충돌 방지. HEX 직접 입력 금지 |
 | `react-router`로 경로 연결. 경로 목록은 `App.tsx`에서 관리 | 학습하기 화면이 여러 경로를 사용해 함께 도입. 방식은 팀 합의 필요 |
-| 인프라 구성도의 노드 위치는 화면에 고정 | 구조는 자주 바뀌지 않음. 상태와 설명만 API 값 사용 |
-| 외부 도구 주소는 `VITE_*` 환경 변수로 설정 | 배포 환경마다 주소가 다름. 비어 있으면 비활성 표시 |
+| 인프라 구성도의 노드 위치는 화면에 고정 | 구조는 자주 바뀌지 않음. 상태와 설명만 API 값 사용. 배포 구조가 바뀌면 `ServiceTopology.tsx`도 수정 |
+| 구성도는 실제 배포 구조로 표시 | MCP·LiteLLM은 API 파드 안에서 실행, Redis는 클러스터 안에 위치, Lambda는 S3 업로드로 실행 |
+| 연결선은 요청 방향으로 흐르고 도착하는 서비스의 상태 색을 따름 | 문제 위치를 바로 확인. 지연은 느리게, 장애와 값 없음은 멈춤. 동작 줄이기 설정에서는 움직이지 않음 |
+| 구성도는 스크롤바 대신 화면 폭에 맞춤 | 전체 상태를 한눈에 확인. 자세히 볼 때 확대·이동·전체 화면 사용 |
+| 조회하지 못한 값은 "값 없음" | 0이나 이전 값을 실제 값으로 오해하지 않음 |
+| 15초마다 갱신, 다른 탭을 보는 동안 중단 | Prometheus 수집 간격과 같음. 불필요한 AWS 호출 방지 |
+| 외부 도구 주소의 기본값은 `externalLinks.ts`, 변경은 `VITE_*` 환경 변수 | Grafana·Argo CD는 외부 비공개라 연결 명령을 켜 둔 PC에서만 열림. CloudWatch는 AWS 로그인 필요 |
 
 ### 색상 규칙
 
@@ -195,27 +197,22 @@ flowchart LR
 - 게이지 기준값은 Prometheus·CloudWatch 알람 기준과 같은 값 사용
 - 상태는 색만으로 구분하지 않고 글자를 함께 표시
 
-## 6. API 연결 방법
+## 6. API
 
-아래 경로와 형식은 프론트엔드 제안이며 **백엔드와 합의 전**. 응답 전체 형식은 `types.ts`의 `MonitoringOverview` 참조.
+응답 형식은 `types.ts`의 `MonitoringOverview`, 값의 기준은 백엔드 저장소 `.github/docs/monitoring/decisions.md` 참조.
 
 | 메서드 | 경로 | 용도 |
 | --- | --- | --- |
 | `GET` | `/api/admin/monitoring/overview?range=1h` | 화면 전체 데이터. `range`는 `15m` · `1h` · `6h` · `24h` |
-| `POST` | `/api/admin/monitoring/acknowledgements` | 현재 상태 알림 확인 처리 |
-
-1. 백엔드와 응답 필드를 합의하고 `types.ts` 수정
-2. `api.ts`의 두 함수 내용을 실제 요청으로 교체. 공통 요청 처리는 `src/api/`에 배치
-3. `mockData.ts` 삭제
 
 관리자 권한 검사는 백엔드에서 수행. 화면의 메뉴 숨김은 보안 수단이 아님.
 
 ## 7. 남은 작업
 
-- [ ] 백엔드 API 형식 합의와 연결
+- [x] 백엔드 API 연결
 - [x] 운영 대시보드 구현과 관리자 로그인 후 첫 화면 연결
 - [ ] 라우터 도입 방식 팀 합의
 - [x] 로그인 연동 후 헤더에 실제 관리자 이름 표시
-- [ ] Grafana · CloudWatch · Argo CD · n8n · 트레이스 주소 설정
-- [ ] 하네스 규칙 화면 구현 후 개선 제안 링크 연결
+- [x] Grafana · CloudWatch · Argo CD 주소 설정
+- [x] 운영 대시보드의 시스템 상태 카드를 실제 값으로 교체
 - [ ] 마이페이지 구현 후 헤더의 사용자 정보에 링크 연결
