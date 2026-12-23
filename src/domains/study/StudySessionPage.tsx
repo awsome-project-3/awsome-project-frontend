@@ -155,10 +155,10 @@ export function StudySessionPage() {
                 <Button className={styles.aiButton} disabled title="AI 문제 출제는 준비 중이에요">
                   AI가 단원 문제 출제
                 </Button>
-                <Button disabled>모의 시험 진행</Button>
-                <span className={styles.actionsHint}>
-                  {courseDone ? '모의시험은 준비 중이에요' : '모든 학습을 완료하면 열려요'}
-                </span>
+                <Button className={styles.examButton} disabled={!courseDone} onClick={() => navigate('/exams')}>
+                  모의 시험 진행
+                </Button>
+                {!courseDone && <span className={styles.actionsHint}>모든 학습을 완료하면 열려요</span>}
                 {completeError && <span className={styles.errorText}>{completeError}</span>}
                 <Link to="/study" className={styles.linkOutline}>
                   학습 목록 가기
