@@ -162,6 +162,12 @@
   text-decoration: underline;
 }
 
+.emptyActionDisabled {
+  color: var(--color-text-sub);
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
 @media (max-width: 1100px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
