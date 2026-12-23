@@ -20,6 +20,7 @@ src/
     │   └── components/  # 학습하기 화면 카드·목차·본문
     ├── tutor/    # AI 튜터 패널. 학습 진행 화면에 배치
     ├── practice/ # AI가 질문하기 화면
+    ├── appeal/   # 이의신청 카드·내역과 API. AI가 질문하기에서 사용
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
         └── monitoring/  # 시스템 상태 화면

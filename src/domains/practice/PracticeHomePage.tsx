@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { errorMessage } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/Button'
+import { fetchMyAppeals } from '../appeal/api'
+import { AppealHistory } from '../appeal/AppealHistory'
 import { useCurrentUser } from '../auth/useCurrentUser'
 import { fetchCourseChapters, fetchCourseProgress } from '../study/api'
 import { StudyLayout } from '../study/layout/StudyLayout'
@@ -23,6 +25,7 @@ export function PracticeHomePage() {
     ])
     return { chapters: course.chapters, completed: new Set(progress.completed_chapter_ids) }
   })
+  const appealsQuery = useApiQuery(`my-appeals:${user.id}`, fetchMyAppeals)
   const [startingId, setStartingId] = useState<number | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
 
@@ -42,6 +45,12 @@ export function PracticeHomePage() {
     <StudyLayout activeMenu="ai-question">
       <h1 className={styles.title}>AI가 질문하기</h1>
       <p className={styles.lead}>학습을 완료한 단원을 골라 문제를 풀어 보세요.</p>
+      {appealsQuery.data && <AppealHistory appeals={appealsQuery.data} />}
+      {appealsQuery.status === 'error' && (
+        <p className={styles.error} role="alert">
+          이의신청 내역을 불러오지 못했어요. 새로고침해 주세요.
+        </p>
+      )}
       {startError && (
         <p className={styles.error} role="alert">
           {startError}

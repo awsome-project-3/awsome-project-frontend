@@ -23,11 +23,14 @@ export function QuestionCard({ number, question, selectedId, disabled, onSelect 
       <div className={styles.options} role="radiogroup" aria-labelledby={`question-${question.id}`}>
         {question.options.map((option) => {
           const isAnswer = option.id === answer?.correct_option_id
-          const isWrong = answer !== null && !isAnswer && option.id === answer.selected_option_id
+          const isMine = answer !== null && !isAnswer && option.id === answer.selected_option_id
+          // 이의신청이 승인되면 고른 답이 문제의 정답과 달라도 맞힌 답
+          const isAccepted = isMine && answer.is_correct
+          const isWrong = isMine && !answer.is_correct
           return (
             <label
               key={option.id}
-              className={`${styles.option} ${isAnswer ? styles.correct : ''} ${isWrong ? styles.wrong : ''}`}
+              className={`${styles.option} ${isAnswer || isAccepted ? styles.correct : ''} ${isWrong ? styles.wrong : ''}`}
             >
               <input
                 type="radio"
@@ -39,6 +42,7 @@ export function QuestionCard({ number, question, selectedId, disabled, onSelect 
               <span className={styles.optionNo}>{option.label}</span>
               <span className={styles.optionBody}>{option.body}</span>
               {isAnswer && <strong className={styles.correctText}>정답</strong>}
+              {isAccepted && <strong className={styles.correctText}>정정된 정답</strong>}
               {isWrong && <strong className={styles.wrongText}>내가 고른 답</strong>}
             </label>
           )
