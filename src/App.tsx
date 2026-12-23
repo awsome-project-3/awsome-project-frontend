@@ -1,18 +1,24 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { HarnessEventsPage } from './domains/admin/harness-events/HarnessEventsPage'
 import { HarnessRulesPage } from './domains/admin/harness-rules/HarnessRulesPage'
 import { MonitoringPage } from './domains/admin/monitoring/MonitoringPage'
+import { QuestionCorrectionsPage } from './domains/admin/question-corrections/QuestionCorrectionsPage'
 import { YoloPage } from './domains/admin/yolo/YoloPage'
 import { AuthProvider } from './domains/auth/AuthProvider'
 import { LoginPage } from './domains/auth/LoginPage'
 import { RequireAuth } from './domains/auth/RequireAuth'
 import { SignupPage } from './domains/auth/SignupPage'
 import { CourseListPage } from './domains/course/CourseListPage'
+import { AppealsPage } from './domains/instructor/appeals/AppealsPage'
+import { InstructorHomePage } from './domains/instructor/home/InstructorHomePage'
 import { LandingPage } from './domains/landing/LandingPage'
 import { ExamListPage } from './domains/mock-exam/ExamListPage'
 import { ExamResultPage } from './domains/mock-exam/ExamResultPage'
 import { ExamSessionPage } from './domains/mock-exam/ExamSessionPage'
 import { ExamStartPage } from './domains/mock-exam/ExamStartPage'
 import { ExamYoloProvider } from './domains/mock-exam/yolo/ExamYoloProvider'
+import { PracticeHomePage } from './domains/practice/PracticeHomePage'
+import { PracticeSetPage } from './domains/practice/PracticeSetPage'
 import { DashboardPage } from './domains/study/DashboardPage'
 import { StudyHomePage } from './domains/study/StudyHomePage'
 import { StudySessionPage } from './domains/study/StudySessionPage'
@@ -54,6 +60,22 @@ export default function App() {
             element={
               <RequireAuth roles={['STUDENT']}>
                 <StudySessionPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/practice"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <PracticeHomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/practice/sets/:setId"
+            element={
+              <RequireAuth roles={['STUDENT']}>
+                <PracticeSetPage />
               </RequireAuth>
             }
           />
@@ -105,6 +127,38 @@ export default function App() {
             element={
               <RequireAuth roles={['ADMIN']}>
                 <HarnessRulesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/harness-events"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <HarnessEventsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/question-corrections"
+            element={
+              <RequireAuth roles={['ADMIN']}>
+                <QuestionCorrectionsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/instructor"
+            element={
+              <RequireAuth roles={['INSTRUCTOR']}>
+                <InstructorHomePage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/instructor/appeals"
+            element={
+              <RequireAuth roles={['INSTRUCTOR']}>
+                <AppealsPage />
               </RequireAuth>
             }
           />

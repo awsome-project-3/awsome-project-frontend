@@ -4,6 +4,7 @@ import { BlockReportForm } from './BlockReportForm'
 import { TutorAnswer } from './TutorAnswer'
 import { TutorResizer } from './TutorResizer'
 import styles from './tutor.module.css'
+import { useReportNotice } from './useReportNotice'
 import { useTutorConversation } from './useTutorConversation'
 
 /** 튜터가 쓰는 섹션 정보. 학습하기의 섹션 본문 응답을 그대로 전달 */
@@ -27,12 +28,43 @@ const RETELL_PROMPT = '방금 설명을 예시 상황으로 다시 설명해 줘
 
 export function TutorPanel({ userId, section }: TutorPanelProps) {
   const { messages, loadingHistory, sending, error, send } = useTutorConversation(userId, section.course_id)
+  const { unseen, update, markSeen } = useReportNotice()
   const [input, setInput] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+
+  // 스크롤 전에는 헤더 아래에서, 스크롤 후에는 화면 위쪽 24px에서 시작
+  useEffect(() => {
+    function updateTop() {
+      const panel = panelRef.current
+      if (!panel) return
+      const top = Math.max(panel.getBoundingClientRect().top, 24)
+      panel.style.setProperty('--panel-top', `${top}px`)
+    }
+    updateTop()
+    window.addEventListener('scroll', updateTop, { passive: true })
+    window.addEventListener('resize', updateTop)
+    return () => {
+      window.removeEventListener('scroll', updateTop)
+      window.removeEventListener('resize', updateTop)
+    }
+  }, [])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
   }, [messages, sending])
+
+  function showReport() {
+    const [report] = unseen
+    markSeen(report)
+    const list = listRef.current
+    const answer = list?.querySelector<HTMLElement>(`[data-event-id="${report.event_id}"]`)
+    // 차단된 답변 바로 앞에 있는 질문부터 보이도록 이동
+    const question = answer?.previousElementSibling ?? answer
+    if (list && question instanceof HTMLElement) {
+      list.scrollTo({ top: question.offsetTop - list.offsetTop, behavior: 'smooth' })
+    }
+  }
 
   async function submit(content: string) {
     const text = content.trim()
@@ -61,7 +93,7 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
   const retold = messages.findLast((message) => message.role === 'USER')?.content === RETELL_PROMPT
 
   return (
-    <aside className={styles.panel} aria-label="AI 튜터">
+    <aside className={styles.panel} aria-label="AI 튜터" ref={panelRef}>
       <TutorResizer />
       <div className={styles.head}>
         <h2>AI 튜터</h2>
@@ -70,6 +102,15 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
       <p className={styles.scope}>
         검색 범위: 완료한 단원 + 현재 단원 {section.chapter_no}. {section.chapter_title}. 없으면 AWS 공식 문서
       </p>
+
+      {unseen.length > 0 && (
+        <div className={styles.notice} role="status">
+          <span>신고한 질문{unseen.length > 1 && ` ${unseen.length}건`}의 검토가 끝났어요</span>
+          <button type="button" className={styles.chip} onClick={showReport}>
+            결과 보기
+          </button>
+        </div>
+      )}
 
       <div className={styles.messages} ref={listRef} aria-live="polite">
         {loadingHistory && <p className={styles.empty}>대화 기록을 불러오고 있어요</p>}
@@ -84,11 +125,17 @@ export function TutorPanel({ userId, section }: TutorPanelProps) {
           ) : (
             <div
               key={message.id}
+              data-event-id={message.harness_event_id}
               className={`${styles.bubble} ${styles.assistant} ${message.harness_result === 'BLOCKED' ? styles.blocked : ''}`}
             >
               <TutorAnswer content={message.content} source={message.answer_source} />
               {message.harness_result === 'BLOCKED' && message.harness_event_id && (
-                <BlockReportForm eventId={message.harness_event_id} reportId={message.block_report_id} />
+                <BlockReportForm
+                  eventId={message.harness_event_id}
+                  reportId={message.block_report_id}
+                  onUpdate={update}
+                  onSeen={markSeen}
+                />
               )}
             </div>
           ),

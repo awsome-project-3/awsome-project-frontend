@@ -11,7 +11,7 @@ export const STUDY_MENU: readonly StudyMenuItem[] = [
   { key: 'home', label: '홈', path: '/home' },
   { key: 'study', label: '학습하기', path: '/study' },
   { key: 'scores', label: '성적 보기' },
-  { key: 'ai-question', label: 'AI 질문' },
+  { key: 'ai-question', label: 'AI 질문', path: '/practice' },
   { key: 'mock-exam', label: '모의시험', path: '/exams' },
   { key: 'my-info', label: '내 정보' },
 ]

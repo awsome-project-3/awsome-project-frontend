@@ -1,0 +1,125 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+  border: 1px solid var(--color-peach);
+  border-radius: 16px;
+  background: var(--color-warm-bg);
+  font-size: 13px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header h2 {
+  color: var(--color-navy);
+  font-size: 17px;
+}
+
+.reason {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.reason textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-white);
+  font: inherit;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-self: end;
+}
+
+.fields {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.fields dt {
+  margin-bottom: 4px;
+  color: var(--color-text-sub);
+}
+
+.fields dd {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-white);
+  white-space: pre-wrap;
+}
+
+.fields dd + dt {
+  margin-top: 10px;
+}
+
+.steps {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  flex: 1;
+  padding-top: 20px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  text-align: center;
+}
+
+.steps li::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-placeholder);
+  border-radius: 50%;
+  background: var(--color-white);
+  content: '';
+}
+
+.steps li + li::after {
+  position: absolute;
+  top: 6px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-peach);
+  content: '';
+}
+
+.steps .done {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.steps .done::before {
+  border-color: var(--color-warning);
+  background: var(--color-warning);
+}
+
+.steps [aria-current='step']::before {
+  border-color: var(--color-warning);
+}
+
+.error {
+  color: var(--color-error);
+}
