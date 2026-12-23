@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, errorMessage } from '../../api/client'
 import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/Button'
@@ -38,8 +38,8 @@ export function StudySessionPage() {
   const [completeError, setCompleteError] = useState<string | null>(null)
   const [startingPractice, setStartingPractice] = useState(false)
   const [practiceError, setPracticeError] = useState<string | null>(null)
-  // 단원 마지막 섹션을 완료한 섹션 id. 본문 자리에 단원 완료 화면을 띄움(다른 섹션으로 가면 자동 해제)
-  const [chapterDoneSectionId, setChapterDoneSectionId] = useState<number | null>(null)
+  // 단원 완료 화면은 주소(?done=chapter)로 유지. 새로고침해도 남고, 뒤로 가기로 본문에 돌아감
+  const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => {
     if (sectionQuery.status === 'success') markVisited(sectionQuery.data.id)
@@ -63,7 +63,12 @@ export function StudySessionPage() {
   const resume = course && progress.loaded ? currentSection(course, progress.completed) : null
   // 단원의 마지막 섹션이면 '섹션 완료', 아니면 '다음 섹션'
   const lastInChapter = !!section && chapter?.sections.at(-1)?.id === section.id
-  const showChapterDone = !!section && chapterDoneSectionId === section.id
+  // 주소에 표시가 있어도 단원을 실제로 마친 경우에만 보여줌
+  const showChapterDone =
+    searchParams.get('done') === 'chapter' &&
+    lastInChapter &&
+    progress.loaded &&
+    !!chapter?.sections.every((s) => progress.completed.has(s.id))
   const locked =
     sectionQuery.status === 'error' &&
     sectionQuery.error instanceof ApiError &&
@@ -77,7 +82,7 @@ export function StudySessionPage() {
     try {
       await progress.markCompleted(section.id)
       // 단원 마지막 섹션: 이동하지 않고 단원 완료 화면(AI가 질문하기)을 보여줌
-      if (lastInChapter) setChapterDoneSectionId(section.id)
+      if (lastInChapter) setSearchParams({ done: 'chapter' })
       else if (section.next_section_id) navigate(sectionPath(section.course_id, section.next_section_id))
     } catch (error) {
       setCompleteError(errorMessage(error))
