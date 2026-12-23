@@ -1,5 +1,5 @@
 import { apiRequest } from '../../api/client'
-import type { CourseChapters, CourseProgress, MyEnrollments, SectionContent } from './types'
+import type { CourseChapters, CourseProgress, CourseStats, MyEnrollments, SectionContent } from './types'
 
 export function fetchMyEnrollments(signal?: AbortSignal): Promise<MyEnrollments> {
   return apiRequest('/enrollments/me', { signal })
@@ -15,6 +15,11 @@ export function fetchSectionContent(sectionId: number, signal?: AbortSignal): Pr
 
 export function fetchCourseProgress(courseId: number, signal?: AbortSignal): Promise<CourseProgress> {
   return apiRequest(`/courses/${courseId}/progress`, { signal })
+}
+
+/** 진도 보기 화면의 학습 통계(튜터 질문 수, 연속 학습일) */
+export function fetchCourseStats(courseId: number, signal?: AbortSignal): Promise<CourseStats> {
+  return apiRequest(`/courses/${courseId}/stats`, { signal })
 }
 
 /** 섹션 완료 기록. 이미 완료한 섹션이면 기록을 바꾸지 않고 현재 진도 반환 */

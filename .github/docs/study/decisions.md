@@ -64,11 +64,11 @@ export function StudyHomePage() {
 | --- | --- | --- | --- |
 | 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험 카드는 `/exams` 링크, AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
-| 3 | 성적 보기 | `scores` | 준비 중 |
+| 3 | 진도 보기 | `scores` | 구현. `/progress`, 가장 최근에 신청한 강의 기준. 단원별 진도와 정답률(AI 질문하기 최근 풀이, 최근 모의시험 단원별), AI 질문하기 정답률(완료 단원 누적 답안)·모의시험 최고 점수·튜터 질문 수·연속 학습일(`GET /api/courses/{id}/stats`, `GET /api/exams`), 모의시험 요약 카드(최근·최고 점수, 응시 버튼), 약점 단원과 규칙 기반 학습 제안(최근 모의시험 단원별 정답률 기준, 70% 미만 강조) |
 | 4 | AI 질문 | `ai-question` | 구현. `/practice`, [AI가 질문하기 결정 사항](../practice/decisions.md) 참조 |
-| - | 이의신청 내역 | `appeals` | 구현. `/appeals`, [이의신청 결정 사항](../appeal/decisions.md) 참조 |
-| 5 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
-| 6 | 내 정보 | `my-info` | 준비 중 |
+| 5 | 이의신청 내역 | `appeals` | 구현. `/appeals`, [이의신청 결정 사항](../appeal/decisions.md) 참조 |
+| 6 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
+| 7 | 내 정보 | `my-info` | 구현. `/my-info`, 홈의 내 정보 카드와 같은 내용(이름·이메일, 완료 단원·섹션, 남은 학습 시간). `MyInfoSummary` 공용 |
 
 ## 2. 데이터 흐름
 
@@ -186,6 +186,6 @@ stateDiagram-v2
 - [x] 단원 모의시험 화면 연결. 강의를 모두 완료하면 "모의 시험 진행" 버튼으로 `/exams` 이동
 - [ ] AI 단원 문제 출제 API 연결
 - [ ] 단원·강의 완료 안내 화면 ("단원 학습 완료", "SAA 학습 완료")
-- [ ] 학습자 메뉴의 성적 보기·AI 질문·내 정보 화면 연결
+- [ ] 학습자 메뉴의 진도 보기·AI 질문·내 정보 화면 연결
 - [ ] `StudyLayout` 위치 재검토. 모의시험(`src/domains/mock-exam/`)이 `study/layout/StudyLayout`을 가져다 씀
 - [ ] 회원가입 화면

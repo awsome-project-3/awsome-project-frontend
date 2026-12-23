@@ -222,3 +222,8 @@
     padding: 20px 16px;
   }
 }
+
+/* 내 정보 화면. 홈 카드와 같은 내용을 한 장으로 */
+.myInfo {
+  max-width: 420px;
+}

@@ -16,7 +16,7 @@ src/
     ├── landing/  # 로그인 전 메인 화면
     ├── auth/     # 로그인·회원가입 화면, 현재 사용자
     ├── course/   # 강의 전체 조회, 수강 신청
-    ├── study/    # 학습하기 화면
+    ├── study/    # 학습하기, 진도 보기, 내 정보 화면
     │   ├── layout/      # 학습자 공통 왼쪽 메뉴·사용자 표시
     │   └── components/  # 학습하기 화면 카드·목차·본문
     ├── tutor/    # AI 튜터 패널. 학습 진행 화면에 배치
@@ -109,6 +109,7 @@ flowchart TB
 | `/courses` | 강의 전체 조회, 수강 신청 | `STUDENT` |
 | `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
+| `/progress` | 진도 보기. 단원별 진도·정답률, 학습 통계, 약점 단원 | `STUDENT` |
 | `/practice` | AI가 질문하기 단원 선택 | `STUDENT` |
 | `/practice/sets/:setId` | AI가 질문하기 문제 풀이 | `STUDENT` |
 | `/appeals` | 이의신청 내역과 결과 | `STUDENT` |
@@ -116,6 +117,7 @@ flowchart TB
 | `/exams/:examId/start` | 모의시험 시작 전 확인. 카메라 자리 확인 | `STUDENT` |
 | `/exam-sessions/:sessionId` | 모의시험 응시 | `STUDENT` |
 | `/exam-sessions/:sessionId/result` | 모의시험 결과 | `STUDENT` |
+| `/my-info` | 내 정보. 이름·이메일, 완료 단원·섹션, 남은 학습 시간 | `STUDENT` |
 | `/admin` | 관리자 대시보드(운영 메뉴). 관리자 로그인 후 첫 화면 | `ADMIN` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
 | `/admin/harness-rules` | 하네스 규칙 | `ADMIN` |

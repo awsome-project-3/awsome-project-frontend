@@ -98,3 +98,31 @@ export interface Enrollment {
 export interface MyEnrollments {
   items: Enrollment[]
 }
+
+/** GET /api/courses/{course_id}/stats 응답. 진도 보기 화면의 학습 통계 */
+export interface CourseStats {
+  course_id: number
+  /** 학습 중 AI 튜터에게 보낸 질문 수. 모의시험 중 질문은 제외 */
+  tutor_question_count: number
+  /** 연속 학습일. 섹션 완료일(한국 시간) 기준, 오늘 또는 어제부터 이어진 일수 */
+  streak_days: number
+  /** 마지막으로 섹션을 완료한 날(YYYY-MM-DD). 없으면 null */
+  last_studied_on: string | null
+  /** 완료한 단원의 AI가 질문하기 답안 수(재응시 포함 모든 풀이) */
+  practice_answered_count: number
+  /** 그중 정답 수 */
+  practice_correct_count: number
+  /** 단원별 점수의 기준인 가장 최근에 끝난 모의시험 세션. 없으면 null */
+  exam_session_id: string | null
+  exam_ended_at: string | null
+  /** 최근 모의시험의 단원별 채점 문항 수와 정답 수. 단원 번호 순. 응시 기록이 없으면 빈 목록 */
+  exam_chapter_scores: ExamChapterScore[]
+}
+
+export interface ExamChapterScore {
+  chapter_id: number
+  chapter_no: number
+  total: number
+  /** 맞힌 문항 수. 미응답은 오답 */
+  correct: number
+}
