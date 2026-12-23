@@ -62,7 +62,7 @@ export function UsersPage() {
 | 4 | 하네스 규칙 | `harness-rules` | 준비 중 |
 | 5 | 감사 로그 | `audit-logs` | 준비 중 |
 | 6 | 시스템 상태 | `monitoring` | 구현 |
-| 7 | 비전 관제 | `vision` | 준비 중 |
+| 7 | 비전 관제 | `yolo` | 준비 중 |
 | 8 | 추론 게이트웨이 | `inference-gateway` | 준비 중 |
 
 - **운영**은 관리자가 로그인하면 바로 보이는 대시보드

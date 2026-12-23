@@ -19,9 +19,12 @@ src/
     │   ├── layout/      # 학습자 공통 왼쪽 메뉴·사용자 표시
     │   └── components/  # 학습하기 화면 카드·목차·본문
     ├── tutor/    # AI 튜터 패널. 학습 진행 화면에 배치
+    ├── mock-exam/  # 모의시험 목록·시작 전 확인·응시·결과 화면
+    │   └── yolo/        # 응시 중 카메라 자리 확인(브라우저 YOLO 추론)
     └── admin/    # 관리자 화면
         ├── layout/      # 관리자 공통 왼쪽 메뉴·운영자 표시
-        └── monitoring/  # 시스템 상태 화면
+        ├── monitoring/  # 시스템 상태 화면
+        └── yolo/        # 비전 관제 화면
 ```
 
 ### 도메인 내부 파일 배치
@@ -98,8 +101,14 @@ flowchart TB
 | `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면 | `STUDENT` |
 | `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
+| `/exams` | 모의시험 목록 | `STUDENT` |
+| `/exams/:examId/start` | 모의시험 시작 전 확인. 카메라 자리 확인 | `STUDENT` |
+| `/exam-sessions/:sessionId` | 모의시험 응시 | `STUDENT` |
+| `/exam-sessions/:sessionId/result` | 모의시험 결과 | `STUDENT` |
 | `/admin/monitoring` | 시스템 상태 | `ADMIN` |
+| `/admin/yolo` | 비전 관제. 응시자 자리 상태 | `ADMIN` |
 
+- 시작 전 확인과 응시 화면은 `ExamYoloProvider` 라우트 아래에 두어 카메라·모델을 함께 씀. 자세한 내용은 [모의시험 결정 사항](mock-exam/decisions.md) 참조
 - 없는 경로는 `/`로 이동. 로그인한 상태면 역할별 첫 화면으로 다시 이동
 - 역할이 맞지 않는 화면에 들어오면 자기 역할의 첫 화면으로 이동(`RequireAuth`)
 - 로그인이 만료돼 다시 로그인하면 보던 화면으로 복귀. 직접 로그아웃한 뒤에는 역할별 첫 화면으로 이동

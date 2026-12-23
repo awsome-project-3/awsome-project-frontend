@@ -8,7 +8,7 @@
 | 코드 위치 | `src/domains/study/` |
 | 경로 | `/home` (홈, 대시보드), `/study` (학습하기), `/study/courses/:courseId/sections/:sectionId` (학습 진행) |
 | 디자인 | Figma 학습하기 홈 · 학습 진행 시안 |
-| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 신청·모의시험·AI 문제 출제는 미구현 |
+| 현재 상태 | 홈·학습 진행 UI와 백엔드 API 연결 완료. 수강 신청·AI 문제 출제는 미구현. 모의시험은 [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 관련 도메인 | AI 튜터 패널은 `src/domains/tutor/`. [AI 튜터 결정 사항](../tutor/decisions.md) 참조 |
 | 최종 수정 | 2026-12-22 |
 
@@ -62,11 +62,11 @@ export function StudyHomePage() {
 
 | 순서 | 메뉴 | `activeMenu` | 상태 |
 | --- | --- | --- | --- |
-| 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험·AI 질문 카드는 준비 중 안내 |
+| 1 | 홈 | `home` | 구현. 내 정보·진도는 가장 최근에 신청한 강의 기준, 모의시험 카드는 `/exams` 링크, AI 질문 카드는 준비 중 안내 |
 | 2 | 학습하기 | `study` | 구현 |
 | 3 | 성적 보기 | `scores` | 준비 중 |
 | 4 | AI 질문 | `ai-question` | 준비 중 |
-| 5 | 모의시험 | `mock-exam` | 준비 중 |
+| 5 | 모의시험 | `mock-exam` | 구현. `/exams`, [모의시험 결정 사항](../mock-exam/decisions.md) 참조 |
 | 6 | 내 정보 | `my-info` | 준비 중 |
 
 ## 2. 데이터 흐름
@@ -170,7 +170,6 @@ stateDiagram-v2
 | 필요한 기능 | 임시 처리 | API가 생기면 교체할 위치 |
 | --- | --- | --- |
 | 마지막 학습 위치 | 브라우저 `localStorage`에 마지막으로 연 섹션 ID 저장 | `useStudyProgress.ts` |
-| 단원 모의시험 | 버튼 비활성 | `StudySessionPage.tsx` |
 | AI 단원 문제 출제 | 버튼 비활성 | `StudySessionPage.tsx` |
 
 
@@ -183,9 +182,9 @@ stateDiagram-v2
 ## 8. 남은 작업
 
 - [ ] 수강 신청 API(`POST /api/courses/{course_id}/enrollment`) 연결. 전체 강의 목록 API 필요
-- [ ] 단원 모의시험 화면 연결
+- [x] 단원 모의시험 화면 연결. 강의를 모두 완료하면 "모의 시험 진행" 버튼으로 `/exams` 이동
 - [ ] AI 단원 문제 출제 API 연결
 - [ ] 단원·강의 완료 안내 화면 ("단원 학습 완료", "SAA 학습 완료")
 - [ ] 학습자 메뉴의 성적 보기·AI 질문·내 정보 화면 연결
-- [ ] 모의시험 등 다른 학습자 도메인이 생기면 `StudyLayout` 위치 재검토
+- [ ] `StudyLayout` 위치 재검토. 모의시험(`src/domains/mock-exam/`)이 `study/layout/StudyLayout`을 가져다 씀
 - [ ] 회원가입 화면
