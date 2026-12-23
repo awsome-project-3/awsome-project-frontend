@@ -14,6 +14,6 @@ export function DecisionBadge({ decision: { decision } }: { decision: AppealDeci
   return decision === 'APPROVE' ? (
     <StatusBadge tone="success" label="정정 승인" />
   ) : (
-    <StatusBadge tone="neutral" label="기존 점수 유지" />
+    <StatusBadge tone="error" label="정정 거절" />
   )
 }

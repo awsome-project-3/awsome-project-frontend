@@ -11,7 +11,7 @@ export function CorrectionSummary({ reviews }: { reviews: AppealReview[] }) {
     { label: '전체', count: reviews.length },
     { label: '정정 대기', count: count('WAITING_ADMIN_FIX') },
     { label: '정정 완료', count: count('RESOLVED') },
-    { label: '정정 거절', count: count('ADMIN_REJECTED') },
+    { label: '관리자 거절', count: count('ADMIN_REJECTED') },
   ]
   const byChapter = new Map<string, number>()
   for (const { chapter_title } of reviews) byChapter.set(chapter_title, (byChapter.get(chapter_title) ?? 0) + 1)

@@ -3,7 +3,7 @@
 export type AppealStatus = 'RECEIVED' | 'WAITING_INSTRUCTOR' | 'WAITING_ADMIN_FIX' | 'REJECTED' | 'RESOLVED' | 'ADMIN_REJECTED'
 
 export interface AppealDecision {
-  /** APPROVE 정정 승인, REJECT 기존 점수 유지 */
+  /** APPROVE 정정 승인, REJECT 정정 거절 */
   decision: 'APPROVE' | 'REJECT'
   reason: string
   corrected_label: number | null
