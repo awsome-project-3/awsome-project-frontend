@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { useApiQuery } from '../../../api/useApiQuery'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
@@ -11,7 +12,6 @@ import styles from '../../appeal/appealReview.module.css'
 import { formatDateTime } from '../../appeal/format'
 import type { AppealReview } from '../../appeal/types'
 import tableStyles from '../harness-events/harnessEvents.module.css'
-import { RulePanel } from '../harness-rules/RulePanel'
 import { AdminLayout } from '../layout/AdminLayout'
 import { fetchCorrections } from './api'
 import { CorrectionForm } from './CorrectionForm'
@@ -30,9 +30,21 @@ const FILTERS = [
 const isWaiting = (review: AppealReview) => getResult(review) === 'WAITING_ADMIN_FIX'
 const decidedTime = (review: AppealReview) => Date.parse(review.decision?.decided_at ?? '')
 
-function CorrectionTable({ reviews, onOpen }: { reviews: AppealReview[]; onOpen: (id: number) => void }) {
-  const [result, setResult] = useState<Result | 'ALL'>('ALL')
-  const [chapter, setChapter] = useState('')
+interface Filter {
+  result: Result | 'ALL'
+  /** 빈 문자열이면 모든 단원 */
+  chapter: string
+}
+
+interface CorrectionTableProps {
+  reviews: AppealReview[]
+  filter: Filter
+  onFilter: (filter: Filter) => void
+  onOpen: (id: number) => void
+}
+
+function CorrectionTable({ reviews, filter, onFilter, onOpen }: CorrectionTableProps) {
+  const { result, chapter } = filter
   const chapters = [...new Set(reviews.map((review) => review.chapter_title))].sort()
   const rows = reviews
     .filter(
@@ -44,8 +56,8 @@ function CorrectionTable({ reviews, onOpen }: { reviews: AppealReview[]; onOpen:
   return (
     <Card title="강사가 처리한 이의신청">
       <div className={tableStyles.filters}>
-        <SegmentedControl label="결과" options={FILTERS} value={result} onChange={setResult} />
-        <select aria-label="단원" value={chapter} onChange={(event) => setChapter(event.target.value)}>
+        <SegmentedControl label="결과" options={FILTERS} value={result} onChange={(value) => onFilter({ ...filter, result: value })} />
+        <select aria-label="단원" value={chapter} onChange={(event) => onFilter({ ...filter, chapter: event.target.value })}>
           <option value="">모든 단원</option>
           {chapters.map((title) => (
             <option key={title}>{title}</option>
@@ -79,35 +91,40 @@ function CorrectionTable({ reviews, onOpen }: { reviews: AppealReview[]; onOpen:
   )
 }
 
-/** 강사가 결정한 이의신청의 결과. 강사가 승인한 정정은 여기서 최종 승인하거나 거절 */
+/** 강사가 결정한 이의신청의 결과와 최종 승인, 거절. 상세를 볼 신청은 주소의 id로 구분 */
 export function QuestionCorrectionsPage() {
   const [version, setVersion] = useState(0)
-  const [openId, setOpenId] = useState<number | null>(null)
+  const [params, setParams] = useSearchParams()
+  // 상세를 보고 돌아와도 고른 조건 유지
+  const [filter, setFilter] = useState<Filter>({ result: 'ALL', chapter: '' })
   const { data, error } = useApiQuery(`question-corrections:${version}`, fetchCorrections)
   const reload = () => setVersion((prev) => prev + 1)
-  const opened = data?.items.find((item) => item.id === openId)
+  const opened = data?.items.find((item) => String(item.id) === params.get('id'))
 
   return (
     <AdminLayout activeMenu="contents">
       <header className={styles.toolbar}>
         <h1>이의신청 처리 결과</h1>
       </header>
-      {data ? (
+      {!data && <AppealReviewStatus error={error} onRetry={reload} />}
+      {data && !opened && (
         <div className={styles.stack}>
           <CorrectionSummary reviews={data.items} />
-          <CorrectionTable reviews={data.items} onOpen={setOpenId} />
+          <CorrectionTable
+            reviews={data.items}
+            filter={filter}
+            onFilter={setFilter}
+            onOpen={(id) => setParams({ id: String(id) })}
+          />
         </div>
-      ) : (
-        <AppealReviewStatus error={error} onRetry={reload} />
       )}
       {opened && (
-        <RulePanel key={opened.id} title="이의신청 처리 결과" wide onClose={() => setOpenId(null)}>
-          <div className={styles.panelBody}>
-            <AppealReviewDetail review={opened}>
-              {isWaiting(opened) && <CorrectionForm review={opened} onDone={reload} />}
-            </AppealReviewDetail>
-          </div>
-        </RulePanel>
+        <div className={styles.stack}>
+          <Link to="/admin/question-corrections">← 목록으로</Link>
+          <AppealReviewDetail key={opened.id} review={opened}>
+            {isWaiting(opened) && <CorrectionForm review={opened} onDone={reload} />}
+          </AppealReviewDetail>
+        </div>
       )}
     </AdminLayout>
   )

@@ -121,10 +121,6 @@
   font-size: 13px;
 }
 
-.wide {
-  width: min(680px, 100%);
-}
-
 .panel::backdrop {
   background: color-mix(in srgb, var(--color-navy) 40%, transparent);
 }
