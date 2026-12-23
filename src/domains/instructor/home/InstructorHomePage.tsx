@@ -46,10 +46,10 @@ function Dashboard({ waiting, decided }: { waiting: AppealReview[]; decided: App
         <Stats
           items={[
             ['정정 승인', `${recent.approved}건`],
-            ['기존 점수 유지', `${recent.kept}건`],
+            ['정정 거절', `${recent.kept}건`],
             ['문항 정정 대기', `${recent.waitingFix}건`],
             ['문항 정정 완료', `${recent.fixed}건`],
-            ['문항 정정 거절', `${recent.refused}건`],
+            ['관리자 거절', `${recent.refused}건`],
           ]}
         />
         <DecisionTable label="최근 처리한 이의신청" reviews={decided.slice(0, ROWS)} />

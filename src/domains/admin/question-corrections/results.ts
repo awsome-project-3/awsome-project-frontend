@@ -3,8 +3,8 @@ import type { AppealReview } from '../../appeal/types'
 export const RESULTS = {
   WAITING_ADMIN_FIX: { label: '정정 대기', tone: 'warning' },
   RESOLVED: { label: '정정 완료', tone: 'success' },
-  ADMIN_REJECTED: { label: '정정 거절', tone: 'error' },
-  REJECTED: { label: '기존 점수 유지', tone: 'neutral' },
+  ADMIN_REJECTED: { label: '관리자 거절', tone: 'error' },
+  REJECTED: { label: '강사 거절', tone: 'error' },
 } as const
 
 export type Result = keyof typeof RESULTS

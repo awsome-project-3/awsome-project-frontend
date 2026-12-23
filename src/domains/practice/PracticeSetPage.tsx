@@ -8,7 +8,7 @@ import { fetchMyAppeals } from '../appeal/api'
 import { AppealCard } from '../appeal/AppealCard'
 import type { Appeal } from '../appeal/types'
 import { StudyLayout } from '../study/layout/StudyLayout'
-import { fetchPracticeSet, startPracticeSet, submitPracticeAnswer } from './api'
+import { fetchPracticeSet, submitPracticeAnswer } from './api'
 import { QuestionCard } from './QuestionCard'
 import { ScoreCard } from './ScoreCard'
 import styles from './practice.module.css'
@@ -18,7 +18,7 @@ function PracticeSetView({ initial }: { initial: PracticeSet }) {
   const navigate = useNavigate()
   const [set, setSet] = useState(initial)
   const appealsQuery = useApiQuery(`appeals:${initial.id}`, fetchMyAppeals)
-  // 신청하거나 결과를 다시 조회한 뒤의 최신 목록. 처음 조회한 목록보다 우선
+  // 새로 신청한 뒤의 최신 목록. 처음 조회한 목록보다 우선
   const [updatedAppeals, setUpdatedAppeals] = useState<Appeal[] | null>(null)
   const appeals = updatedAppeals ?? appealsQuery.data
   const [searchParams] = useSearchParams()
@@ -60,24 +60,6 @@ function PracticeSetView({ initial }: { initial: PracticeSet }) {
     }
   }
 
-  async function refreshAppeal() {
-    const [nextAppeals, nextSet] = await Promise.all([fetchMyAppeals(), fetchPracticeSet(set.id)])
-    setUpdatedAppeals(nextAppeals)
-    setSet(nextSet)
-  }
-
-  async function restart() {
-    setPending(true)
-    setError(null)
-    try {
-      const next = await startPracticeSet(set.chapter_id)
-      void navigate(`/practice/sets/${next.id}`)
-    } catch (err) {
-      setError(errorMessage(err))
-      setPending(false)
-    }
-  }
-
   return (
     <>
       <div className={styles.tags}>
@@ -112,9 +94,10 @@ function PracticeSetView({ initial }: { initial: PracticeSet }) {
                 {pending ? '채점 중' : '정답 제출'}
               </Button>
             ) : (
-              set.finished_at && (
-                <Button variant="primary" disabled={pending} onClick={() => void restart()}>
-                  재응시하기
+              set.finished_at &&
+              index === set.questions.length - 1 && (
+                <Button variant="primary" onClick={() => void navigate('/practice')}>
+                  완료하기
                 </Button>
               )
             )}
@@ -134,7 +117,6 @@ function PracticeSetView({ initial }: { initial: PracticeSet }) {
               answerId={question.answer.id}
               appeal={appeals.find((item) => item.answer_id === question.answer?.id)}
               onCreated={(created) => setUpdatedAppeals([created, ...appeals])}
-              onRefresh={refreshAppeal}
             />
           )}
           {question.answer && appealsQuery.status === 'error' && (
