@@ -15,6 +15,7 @@ src/
 └── domains/
     ├── landing/  # 로그인 전 메인 화면
     ├── auth/     # 로그인·회원가입 화면, 현재 사용자
+    ├── course/   # 강의 전체 조회, 수강 신청
     ├── study/    # 학습하기 화면
     │   ├── layout/      # 학습자 공통 왼쪽 메뉴·사용자 표시
     │   └── components/  # 학습하기 화면 카드·목차·본문
@@ -48,21 +49,21 @@ src/domains/auth/
 | `src/components/layout/` | 서비스 전체가 쓰는 헤더, 푸터, 페이지 틀 |
 | `src/domains/<도메인>/layout/` | 해당 도메인에서만 달라지는 메뉴와 표시. 공통 틀을 감싸서 사용 |
 | `src/api/` | 공통 HTTP 요청과 응답·오류 처리. 개별 엔드포인트 호출은 각 도메인의 `api.ts`에 배치 |
-| `.github/docs/<도메인>/decisions.md` | 화면 동작, 권한, 백엔드와 공유하는 연동 결정. 화면별로 나눌 때는 `<도메인>/<화면>/decisions.md`. 예시 [관리자 시스템 상태](admin/monitoring/decisions.md), [학습하기](study/decisions.md), [AI 튜터](tutor/decisions.md) |
+| `.github/docs/<도메인>/decisions.md` | 화면 동작, 권한, 백엔드와 공유하는 연동 결정. 화면별로 나눌 때는 `<도메인>/<화면>/decisions.md`. 예시 [관리자 시스템 상태](admin/monitoring/decisions.md), [학습하기](study/decisions.md), [강의 전체 조회](course/decisions.md), [AI 튜터](tutor/decisions.md) |
 
 ## 공통 레이아웃
 
-헤더는 왼쪽 로고와 오른쪽 사용자 영역으로 구성. 로고는 모든 역할이 같고 사용자 영역만 다름. 헤더와 푸터는 `SiteLayout` 하나로 관리하고, 도메인 레이아웃에서 달라지는 부분만 전달.
+헤더는 왼쪽 로고·메뉴와 오른쪽 사용자 영역으로 구성. 로고 이동 경로(`logoTo`), 메뉴(`headerMenu`), 사용자 영역(`headerEnd`)은 역할마다 다름. 헤더와 푸터는 `SiteLayout` 하나로 관리하고, 도메인 레이아웃에서 달라지는 부분만 전달.
 
 ```mermaid
 flowchart TB
-  Learner["StudyLayout<br/>사용자 표시 · 로그아웃<br/>왼쪽 메뉴"] --> Site
+  Learner["StudyLayout<br/>강의 메뉴 · 사용자 표시 · 로그아웃<br/>왼쪽 메뉴"] --> Site
   Instructor["강사 레이아웃<br/>(예정)"] --> Site
   Admin["AdminLayout<br/>운영자 표시<br/>왼쪽 메뉴"] --> Site
 
   Site["<b>SiteLayout</b><br/>서비스 공통 틀"]
 
-  Site --> Header["SiteHeader<br/>로고 · 사용자 영역"]
+  Site --> Header["SiteHeader<br/>로고 · 메뉴 · 사용자 영역"]
   Site --> Body["children<br/>화면 본문"]
   Site --> Footer["SiteFooter<br/>서비스 안내"]
 ```
@@ -99,6 +100,7 @@ flowchart TB
 | `/login` | 로그인. 로그인 후 역할별 첫 화면으로 이동(`auth/homePath.ts`) | 모두 |
 | `/signup` | 회원가입. 수강생·강사만 선택 가능하며 가입 후 자동 로그인 | 모두 |
 | `/home` | 학습자 홈(대시보드). 수강생 로그인 후 첫 화면 | `STUDENT` |
+| `/courses` | 강의 전체 조회, 수강 신청. 로그인한 수강생의 로고 이동 위치 | `STUDENT` |
 | `/study` | 학습하기 | `STUDENT` |
 | `/study/courses/:courseId/sections/:sectionId` | 학습 진행 | `STUDENT` |
 | `/exams` | 모의시험 목록 | `STUDENT` |
