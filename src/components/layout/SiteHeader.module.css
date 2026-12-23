@@ -11,13 +11,24 @@
   height: 80px;
 }
 
+.start {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
 .logo {
   display: block;
 }
 
 @media (max-width: 640px) {
   .inner {
+    gap: 12px;
     height: 72px;
+  }
+
+  .start {
+    gap: 16px;
   }
 
   .logo {

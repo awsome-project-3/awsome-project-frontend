@@ -1,0 +1,229 @@
+.page {
+  padding-block: 24px 48px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-navy);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+/* 검색·필터 */
+.filters {
+  min-width: 0;
+  margin: 28px 0 32px;
+  padding: 0;
+  border: 0;
+}
+
+.searchRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 10px;
+  color: var(--color-text-sub);
+  background: var(--color-surface);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--color-info);
+}
+
+.search svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+  font-size: 15px;
+}
+
+.search input::placeholder {
+  color: var(--color-text-sub);
+}
+
+.sort,
+.category {
+  border: 1px solid var(--color-border);
+  color: var(--color-navy);
+  background: var(--color-white);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sort {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.category {
+  padding: 7px 16px;
+  border-radius: 999px;
+}
+
+.category[aria-pressed='true'] {
+  border-color: var(--color-navy);
+  color: var(--color-white);
+  background: var(--color-navy);
+}
+
+.filters:disabled :is(input, select, button) {
+  opacity: 1;
+  cursor: default;
+}
+
+/* 강의 카드 */
+.list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.thumbnail {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  background: var(--color-cream);
+}
+
+.itemBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+}
+
+.status {
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--color-info);
+  background: color-mix(in srgb, var(--color-info) 10%, var(--color-white));
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status[data-status='COMPLETED'] {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 10%, var(--color-white));
+}
+
+.item h2 {
+  color: var(--color-navy);
+  font-size: 17px;
+  word-break: keep-all;
+}
+
+.meta {
+  margin: 4px 0 16px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+/* 카드 높이가 달라도 버튼은 아래쪽에 맞춤 */
+.action {
+  margin-top: auto;
+  padding: 8px 16px;
+  border: 1px solid var(--color-apricot);
+  border-radius: 999px;
+  color: var(--color-navy);
+  background: var(--color-apricot);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  border-color: var(--color-tangerine);
+  background: var(--color-tangerine);
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.actionOutline {
+  border-color: var(--color-border);
+  background: var(--color-white);
+}
+
+.actionOutline:hover:not(:disabled) {
+  border-color: var(--color-apricot);
+  background: var(--color-apricot);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+.itemBody .error {
+  margin-top: 10px;
+}
+
+.notice {
+  padding: 64px 0;
+  color: var(--color-text-sub);
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 1100px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
