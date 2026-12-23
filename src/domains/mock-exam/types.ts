@@ -24,6 +24,8 @@ export interface ExamListItem {
   /** 강의를 모두 수강했는지. false면 응시 시작 API가 403 EXAM_COURSE_NOT_COMPLETED */
   course_completed: boolean
   in_progress_session_id: string | null
+  /** 끝난 응시 중 최고 점수(0~100). 끝난 응시가 없으면 null */
+  best_score: number | null
   last_result: LastResult | null
 }
 
