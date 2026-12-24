@@ -1,9 +1,16 @@
 import type { StatusTone } from '../../../components/StatusBadge'
-import type { AlarmState, DeploymentStatus, HealthStatus } from './types'
+import type { AlarmState, DeploymentStatus, HealthStatus, TimeRange } from './types'
 
 const TIME_ZONE = 'Asia/Seoul'
 
 export const NO_VALUE = '값 없음'
+
+export const RANGE_LABELS: Record<TimeRange, string> = {
+  '15m': '15분',
+  '1h': '1시간',
+  '6h': '6시간',
+  '24h': '24시간',
+}
 
 export const HEALTH: Record<HealthStatus, { tone: StatusTone; label: string }> = {
   ok: { tone: 'success', label: '정상' },

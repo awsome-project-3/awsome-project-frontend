@@ -52,6 +52,8 @@ export interface TrendSeries {
 export interface Trend {
   key: string
   title: string
+  /** 그래프가 무엇을 뜻하는지 설명 */
+  description?: string
   source: MetricSource
   unit: string
   /** 범례의 현재 값 단위. 축 단위와 다를 때만 지정. */
@@ -177,7 +179,7 @@ export interface MonitoringOverview {
   deployments: Deployment[]
   aws_services: AwsService[]
   llm_cost: LlmCost
-  model_request_count: number
+  model_request_count: number | null
   model_usage: ModelUsage[]
   harness_rules: HarnessRuleStat[]
   alarms: Alarm[]

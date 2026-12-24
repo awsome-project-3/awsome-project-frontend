@@ -15,6 +15,7 @@ import { ResourceGauges } from './components/ResourceGauges'
 import { ServiceTopology } from './components/ServiceTopology'
 import { SummaryBanner } from './components/SummaryBanner'
 import { TrendChart } from './components/TrendChart'
+import { RANGE_LABELS } from './format'
 import styles from './monitoring.module.css'
 import { useMonitoring } from './useMonitoring'
 
@@ -79,7 +80,7 @@ export function MonitoringPage() {
             <AwsServices services={data.aws_services} />
             <div className={styles.columns3}>
               <LlmCostCard cost={data.llm_cost} now={data.generated_at} />
-              <ModelUsageCard models={data.model_usage} requestCount={data.model_request_count} />
+              <ModelUsageCard models={data.model_usage} requestCount={data.model_request_count} period={RANGE_LABELS[monitoring.range]} />
               <HarnessChart rules={data.harness_rules} />
             </div>
             <div className={styles.columnsWide}>

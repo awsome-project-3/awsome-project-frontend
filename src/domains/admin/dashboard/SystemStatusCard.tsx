@@ -16,7 +16,7 @@ const COLUMNS: readonly DataTableColumn<ServiceSummary>[] = [
     width: '18%',
     render: (row) => <StatusBadge tone={HEALTH[row.status].tone} label={HEALTH[row.status].label} />,
   },
-  { key: 'load', header: '지연·부하', width: '27%', render: (row) => row.load ?? '최근 호출 없음' },
+  { key: 'load', header: '응답 시간·부하', width: '27%', render: (row) => row.load ?? '최근 호출 없음' },
   { key: 'version', header: '버전', render: (row) => row.version ?? '-' },
 ]
 
@@ -37,7 +37,7 @@ export function SystemStatusCard() {
         <>
           <DataTable label="서비스별 상태" columns={COLUMNS} rows={data.services} rowKey={(row) => row.name} />
           <p className={styles.caption} role={error ? 'alert' : undefined}>
-            {formatClock(data.generated_at)} 기준 · 지연은 최근 24시간 p95
+            {formatClock(data.generated_at)} 기준 · 응답 시간은 최근 24시간 동안 100번 중 95번이 끝난 시간
             {error && ' · 최신 값을 불러오지 못했어요'}
           </p>
         </>
