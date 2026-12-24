@@ -1,48 +1,20 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { errorMessage } from '../../api/client'
-import { useApiQuery } from '../../api/useApiQuery'
 import { Button } from '../../components/Button'
 import { useCurrentUser } from '../auth/useCurrentUser'
-import { fetchCourseChapters, fetchCourseProgress, fetchMyEnrollments } from '../study/api'
 import { StudyLayout } from '../study/layout/StudyLayout'
-import { fetchLatestPracticeSets, startPracticeSet } from './api'
+import { chapterPractice } from './chapterPractice'
 import styles from './practice.module.css'
-import type { PracticeSetSummary } from './types'
+import { usePracticeChapters } from './usePracticeChapters'
+import { useStartPractice } from './useStartPractice'
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })
 
 /** 단원 선택. 완료한 단원만 문제를 풀 수 있음 */
 export function PracticeHomePage() {
-  const navigate = useNavigate()
   const user = useCurrentUser()
-  const query = useApiQuery(`practice-chapters:${user.id}`, async (signal) => {
-    // 수강 과정이 하나라 가장 최근에 신청한 강의 기준
-    const courseId = (await fetchMyEnrollments(signal)).items[0]?.course_id
-    if (courseId === undefined) {
-      return { chapters: [], completed: new Set<number>(), sets: [] as PracticeSetSummary[] }
-    }
-    const [course, progress, sets] = await Promise.all([
-      fetchCourseChapters(courseId, signal),
-      fetchCourseProgress(courseId, signal),
-      fetchLatestPracticeSets(signal),
-    ])
-    return { chapters: course.chapters, completed: new Set(progress.completed_chapter_ids), sets }
-  })
-  const [startingId, setStartingId] = useState<number | null>(null)
-  const [startError, setStartError] = useState<string | null>(null)
-
-  async function start(chapterId: number) {
-    setStartingId(chapterId)
-    setStartError(null)
-    try {
-      const set = await startPracticeSet(chapterId)
-      void navigate(`/practice/sets/${set.id}`)
-    } catch (error) {
-      setStartError(errorMessage(error))
-      setStartingId(null)
-    }
-  }
+  const query = usePracticeChapters(user.id)
+  const { startingId, startError, start } = useStartPractice()
 
   return (
     <StudyLayout activeMenu="ai-question">
@@ -64,10 +36,7 @@ export function PracticeHomePage() {
         <ul className={styles.chapters}>
           {query.data.chapters.map((chapter) => {
             const isCompleted = query.data.completed.has(chapter.id)
-            const sets = query.data.sets.filter((set) => set.chapter_id === chapter.id)
-            const finished = sets.find((set) => set.finished_at !== null)
-            const isInProgress = sets.some((set) => set.finished_at === null)
-            const label = isInProgress ? '이어서 풀기' : finished ? '재응시하기' : '문제 풀기'
+            const { finished, label } = chapterPractice(query.data.sets, chapter.id)
             return (
               <li key={chapter.id} className={styles.chapter}>
                 <div>

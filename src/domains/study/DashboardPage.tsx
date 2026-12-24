@@ -7,6 +7,7 @@ import { useCurrentUser } from '../auth/useCurrentUser'
 import { fetchExams } from '../mock-exam/api'
 import { formatDateTime } from '../mock-exam/format'
 import type { ExamListItem } from '../mock-exam/types'
+import { PracticeShortcuts } from '../practice/PracticeShortcuts'
 import { fetchCourseChapters } from './api'
 import { CourseCard } from './components/CourseCard'
 import { MyInfoSummary } from './components/MyInfoSummary'
@@ -210,12 +211,19 @@ export function DashboardPage() {
           )}
         </Card>
 
-        <Card title="AI 질문">
-          <EmptyState icon="ai-question">
-            단원별 문제를 준비하고 있어요.
-            <br />
-            열리면 여기에서 풀 수 있어요.
-          </EmptyState>
+        <Card
+          title="AI 질문"
+          action={
+            <Link className={styles.emptyAction} to="/practice">
+              전체 보기 ›
+            </Link>
+          }
+        >
+          {isNotEnrolled ? (
+            <EmptyState icon="ai-question">강의를 수강하면 단원별 문제가 보여요.</EmptyState>
+          ) : (
+            <PracticeShortcuts userId={user.id} />
+          )}
         </Card>
       </div>
     </StudyLayout>
