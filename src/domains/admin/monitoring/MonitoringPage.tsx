@@ -10,11 +10,11 @@ import { KeyMetrics } from './components/KeyMetrics'
 import { LlmCostCard } from './components/LlmCostCard'
 import { ModelUsageCard } from './components/ModelUsageCard'
 import { MonitoringToolbar } from './components/MonitoringToolbar'
+import { RecentPromptsCard } from './components/RecentPromptsCard'
 import { ResourceGauges } from './components/ResourceGauges'
 import { ServiceTopology } from './components/ServiceTopology'
 import { SummaryBanner } from './components/SummaryBanner'
 import { TrendChart } from './components/TrendChart'
-import { TutorTraceCard } from './components/TutorTraceCard'
 import styles from './monitoring.module.css'
 import { useMonitoring } from './useMonitoring'
 
@@ -70,7 +70,7 @@ export function MonitoringPage() {
             </div>
             <div className={styles.columnsWide}>
               <ResourceGauges resources={data.resources} />
-              <TutorTraceCard trace={data.tutor_trace} />
+              <RecentPromptsCard refreshKey={data.generated_at} />
             </div>
             <div className={styles.columnsWide}>
               <ClusterWorkloads cluster={data.cluster} />

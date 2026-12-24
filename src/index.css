@@ -26,6 +26,8 @@
   color: var(--color-text);
   background: var(--color-white);
   line-height: 1.45;
+  /* 모든 스크롤바에 적용. 하위 요소가 물려받음 */
+  scrollbar-color: var(--color-peach) var(--color-warm-bg);
 }
 
 *,
