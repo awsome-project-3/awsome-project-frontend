@@ -23,6 +23,14 @@
   color: var(--color-warning);
 }
 
+.caution {
+  color: var(--color-caution);
+}
+
+.caution .dot {
+  background: var(--color-orange);
+}
+
 .error {
   color: var(--color-error);
 }

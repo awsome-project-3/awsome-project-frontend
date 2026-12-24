@@ -190,9 +190,10 @@ flowchart LR
 | 상황 | 색 |
 | --- | --- |
 | 일반 지표 | `--color-info` 파랑. 두 번째 항목은 `--color-success` 초록 |
+| 가용성 | `--color-success` 초록. 목표에 못 미치면 설명에 '미달' 표시 |
 | 주요 버튼 | `--color-apricot` 밝은 노랑 |
 | 오탐 확정 | `--color-tangerine` 노랑 |
-| 정상 / 지연 / 장애·알람 | `--color-success` / `--color-warning` / `--color-error` |
+| 정상 / 지연 / 장애·알람 | `--color-success` / `--color-caution` 글자와 `--color-orange` 점·선 / `--color-error`. 지연과 장애를 노랑과 빨강으로 구분 |
 
 - 게이지는 `percent >= threshold_percent`이면 빨강, 아니면 파랑
 - 게이지 기준값은 Prometheus·CloudWatch 알람 기준과 같은 값 사용

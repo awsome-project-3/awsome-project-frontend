@@ -1,6 +1,6 @@
 import styles from './StatusBadge.module.css'
 
-export type StatusTone = 'success' | 'warning' | 'error' | 'neutral'
+export type StatusTone = 'success' | 'warning' | 'caution' | 'error' | 'neutral'
 
 interface StatusBadgeProps {
   tone: StatusTone
