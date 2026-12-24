@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useApiQuery } from '../../../api/useApiQuery'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
@@ -120,7 +120,9 @@ export function QuestionCorrectionsPage() {
       )}
       {opened && (
         <div className={styles.stack}>
-          <Link to="/admin/question-corrections">← 목록으로</Link>
+          <Button className={styles.back} onClick={() => setParams({})}>
+            ‹ 목록으로
+          </Button>
           <AppealReviewDetail key={opened.id} review={opened}>
             {isWaiting(opened) && <CorrectionForm review={opened} onDone={reload} />}
           </AppealReviewDetail>
