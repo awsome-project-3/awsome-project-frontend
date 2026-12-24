@@ -183,3 +183,10 @@ export interface MonitoringOverview {
   alarms: Alarm[]
   alarm_events: AlarmEvent[]
 }
+
+/** AI 튜터에 입력한 질문. 작성자 정보는 없음 */
+export interface RecentPrompt {
+  id: number
+  content: string
+  created_at: string
+}

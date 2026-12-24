@@ -103,6 +103,7 @@ sequenceDiagram
 | --- | --- | --- |
 | `useMonitoring()` | `useMonitoring.ts` | 조회 기간, 자동 새로고침, 오류, 확인 처리 상태 관리 |
 | `fetchMonitoringOverview(range)` | `api.ts` | 화면 전체 데이터 조회 |
+| `useRecentPrompts(refreshKey)` | `useRecentPrompts.ts` | 최근 사용자 질문 조회. 화면이 갱신될 때 함께 갱신 |
 | `PanZoom` | `src/components/PanZoom.tsx` | 그림 확대·축소·이동·전체 화면 |
 | `formatDeployedAt()` · `formatEventAt()` | `format.ts` | 서울 시간 기준 시각 표시 |
 
@@ -158,7 +159,7 @@ flowchart LR
 | 서비스 연결 상태 | `ServiceTopology` | Prometheus · CloudWatch | – |
 | 추이 그래프 | `TrendChart` | Prometheus · CloudWatch | M-1 · M-2 |
 | 리소스 사용률 | `ResourceGauges` | Prometheus · CloudWatch · LiteLLM 비용 | M-1 · M-3 |
-| AI 튜터 응답 구간 | `TutorTraceCard` | Prometheus (백엔드 지표) | – |
+| 최근 사용자 질문 | `RecentPromptsCard` | `tutor_messages` | – |
 | EKS 워크로드 | `ClusterWorkloads` | Prometheus | M-2 |
 | 배포 버전 | `Deployments` | Prometheus · Alembic | 최소 기준 |
 | AWS 서비스 | `AwsServices` | CloudWatch | M-1 |
@@ -179,6 +180,8 @@ flowchart LR
 | 인프라 구성도의 노드 위치는 화면에 고정 | 구조는 자주 바뀌지 않음. 상태와 설명만 API 값 사용. 배포 구조가 바뀌면 `ServiceTopology.tsx`도 수정 |
 | 구성도는 실제 배포 구조로 표시 | MCP·LiteLLM은 API 파드 안에서 실행, Redis는 클러스터 안에 위치, Lambda는 S3 업로드로 실행 |
 | 연결선은 요청 방향으로 흐르고 도착하는 서비스의 상태 색을 따름 | 문제 위치를 바로 확인. 지연은 느리게, 장애와 값 없음은 멈춤. 동작 줄이기 설정에서는 움직이지 않음 |
+| AI 튜터 응답 구간 대신 최근 사용자 질문 표시 | AWS와 관련 없는 질문을 찾아 하네스 규칙을 만들 때 참고. 작성자는 표시하지 않음 |
+| 스크롤바는 `--color-peach` 연노랑 | `index.css`에서 서비스 전체에 적용 |
 | 구성도는 스크롤바 대신 화면 폭에 맞춤 | 전체 상태를 한눈에 확인. 자세히 볼 때 확대·이동·전체 화면 사용 |
 | 조회하지 못한 값은 "값 없음" | 0이나 이전 값을 실제 값으로 오해하지 않음 |
 | 15초마다 갱신, 다른 탭을 보는 동안 중단 | Prometheus 수집 간격과 같음. 불필요한 AWS 호출 방지 |
@@ -206,6 +209,7 @@ flowchart LR
 | 메서드 | 경로 | 용도 |
 | --- | --- | --- |
 | `GET` | `/api/admin/monitoring/overview?range=1h` | 화면 전체 데이터. `range`는 `15m` · `1h` · `6h` · `24h` |
+| `GET` | `/api/admin/monitoring/prompts` | 최근 사용자 질문 50개 |
 
 관리자 권한 검사는 백엔드에서 수행. 화면의 메뉴 숨김은 보안 수단이 아님.
 

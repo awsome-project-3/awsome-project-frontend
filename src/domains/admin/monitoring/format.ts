@@ -64,6 +64,11 @@ function formatMonthDay(iso: string) {
   return `${Number(month)}월 ${Number(day)}일`
 }
 
+/** 12월 24일 09:57 */
+export function formatDateTime(iso: string) {
+  return `${formatMonthDay(iso)} ${formatTime(iso)}`
+}
+
 /** 오늘이면 '오늘 14:55', 아니면 '12월 20일'. */
 export function formatDeployedAt(iso: string | null, now: string) {
   if (iso === null) return NO_VALUE
