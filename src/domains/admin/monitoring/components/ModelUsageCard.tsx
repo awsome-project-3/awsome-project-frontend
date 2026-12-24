@@ -23,7 +23,7 @@ const COLUMNS: readonly DataTableColumn<ModelUsage>[] = [
   { key: 'error', header: '오류율', width: '23%', render: (row) => (row.error_percent === null ? NO_VALUE : `${row.error_percent.toFixed(1)}%`) },
   {
     key: 'latency',
-    header: '지연 p95',
+    header: '응답 시간',
     render: (row) => (
       <span className={row.status === 'delayed' ? styles.warningText : undefined}>{formatDuration(row.p95_latency_ms)}</span>
     ),
@@ -32,10 +32,15 @@ const COLUMNS: readonly DataTableColumn<ModelUsage>[] = [
 
 interface ModelUsageCardProps {
   models: ModelUsage[]
-  requestCount: number
+  /** 조회하지 못하면 null */
+  requestCount: number | null
+  /** 화면에서 고른 조회 기간. 예: 6시간 */
+  period: string
 }
 
-export function ModelUsageCard({ models, requestCount }: ModelUsageCardProps) {
+export function ModelUsageCard({ models, requestCount, period }: ModelUsageCardProps) {
+  const countText = requestCount === null ? NO_VALUE : `${formatNumber(requestCount)}회`
+
   return (
     <Card title="모델별 호출 비중">
       <div className={styles.donutRow}>
@@ -57,10 +62,10 @@ export function ModelUsageCard({ models, requestCount }: ModelUsageCardProps) {
             )
           })}
           <text className={styles.donutValue} x="75" y="74" textAnchor="middle">
-            {formatNumber(requestCount)}회
+            {countText}
           </text>
           <text className={styles.donutLabel} x="75" y="92" textAnchor="middle">
-            오늘 호출
+            최근 {period}
           </text>
         </svg>
         <ul className={styles.donutLegend}>
@@ -73,8 +78,8 @@ export function ModelUsageCard({ models, requestCount }: ModelUsageCardProps) {
           ))}
         </ul>
       </div>
-      <DataTable label="모델별 오류율과 지연" columns={COLUMNS} rows={models} rowKey={(row) => row.model} emptyText="오늘 호출한 모델이 없어요" />
-      <p className={styles.caption}>오늘 {formatNumber(requestCount)}회 · 모두 LiteLLM 경유 · 오류율과 지연은 최근 24시간</p>
+      <DataTable label="모델별 오류율과 응답 시간" columns={COLUMNS} rows={models} rowKey={(row) => row.model} emptyText={`최근 ${period} 동안 호출한 모델이 없어요`} />
+      <p className={styles.caption}>최근 {period} 동안 {countText} · 모두 LiteLLM 경유</p>
     </Card>
   )
 }

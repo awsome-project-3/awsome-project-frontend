@@ -443,6 +443,13 @@
   stroke-width: 2;
 }
 
+.chartGap {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
 .chartPoint {
   stroke: var(--color-white);
   stroke-width: 2;

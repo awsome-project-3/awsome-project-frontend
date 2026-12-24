@@ -20,7 +20,7 @@ function getTicks(values: number[], threshold: number | null) {
   return [0, 1, 2, 3].map((index) => Number((index * step).toPrecision(3)))
 }
 
-/** 값이 없는 시점에서 선을 끊음. */
+/** 값이 없는 시점에서 나눔. 나눈 구간 사이는 점선으로 연결. */
 function toSegments(values: (number | null)[]) {
   const segments: { index: number; value: number }[][] = []
   values.forEach((value, index) => {
@@ -57,12 +57,16 @@ export function TrendChart({ trend }: { trend: Trend }) {
     setActiveIndex(Math.min(lastIndex, Math.max(0, index)))
   }
 
+  const chartSeries = trend.series.map((series) => ({ ...series, segments: toSegments(series.values) }))
+  const hasGap = chartSeries.some(({ segments }) => segments.length > 1)
+
   // 그래프 위에 포인터가 있으면 해당 시점, 없으면 마지막 값을 범례에 표시.
   const shownIndex = activeIndex ?? lastIndex
   const shownValues = trend.series.map(({ name, values }) => `${name} ${toText(values[shownIndex])}`)
 
   return (
     <Card title={trend.title} action={<Tag>{trend.source}</Tag>}>
+      {trend.description && <p className={styles.caption}>{trend.description}</p>}
       <div className={styles.chartLegend}>
         {trend.series.map((series, index) => (
           <span key={series.name} className={styles.legendItem}>
@@ -111,9 +115,23 @@ export function TrendChart({ trend }: { trend: Trend }) {
         {activeIndex !== null && (
           <line className={styles.cursorLine} x1={toX(activeIndex)} x2={toX(activeIndex)} y1={PLOT_TOP} y2={PLOT_BOTTOM} />
         )}
-        {trend.series.map((series, index) => (
+        {chartSeries.map((series, index) => (
           <g key={series.name}>
-            {toSegments(series.values).map((points) =>
+            {series.segments.slice(1).map((points, order) => {
+              const from = series.segments[order].at(-1)!
+              return (
+                <line
+                  key={points[0].index}
+                  className={styles.chartGap}
+                  stroke={SERIES_COLORS[index]}
+                  x1={toX(from.index)}
+                  y1={toY(from.value)}
+                  x2={toX(points[0].index)}
+                  y2={toY(points[0].value)}
+                />
+              )
+            })}
+            {series.segments.map((points) =>
               points.length === 1 ? (
                 <circle
                   key={points[0].index}
@@ -152,6 +170,7 @@ export function TrendChart({ trend }: { trend: Trend }) {
           {timeAt(1)}
         </text>
       </svg>
+      {hasGap && <p className={styles.caption}>점선: 호출이 없어 값이 없는 구간</p>}
     </Card>
   )
 }

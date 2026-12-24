@@ -1,15 +1,11 @@
 import { Button } from '../../../../components/Button'
 import { SegmentedControl } from '../../../../components/SegmentedControl'
+import { RANGE_LABELS } from '../format'
 import styles from '../monitoring.module.css'
 import type { TimeRange } from '../types'
 import { GrafanaButton } from './GrafanaButton'
 
-const RANGE_OPTIONS: readonly { value: TimeRange; label: string }[] = [
-  { value: '15m', label: '15분' },
-  { value: '1h', label: '1시간' },
-  { value: '6h', label: '6시간' },
-  { value: '24h', label: '24시간' },
-]
+const RANGE_OPTIONS = (['15m', '1h', '6h', '24h'] as const).map((value) => ({ value, label: RANGE_LABELS[value] }))
 
 interface MonitoringToolbarProps {
   range: TimeRange
