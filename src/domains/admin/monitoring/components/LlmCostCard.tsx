@@ -60,7 +60,7 @@ export function LlmCostCard({ cost, now }: { cost: LlmCost; now: string }) {
                 d={`M${center - width / 2} ${PLOT_BOTTOM}V${Math.min(PLOT_BOTTOM, top + 4)}q0 -4 4 -4h${width - 8}q4 0 4 4V${PLOT_BOTTOM}Z`}
               />
               {isToday && (
-                <text className={styles.barValue} x={center} y={top - 5} textAnchor="middle">
+                <text className={styles.barValue} x="305" y={top - 5} textAnchor="end">
                   {formatUsd(day.cost_usd)}
                 </text>
               )}

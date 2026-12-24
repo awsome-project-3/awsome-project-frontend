@@ -7,7 +7,7 @@ export const NO_VALUE = '값 없음'
 
 export const HEALTH: Record<HealthStatus, { tone: StatusTone; label: string }> = {
   ok: { tone: 'success', label: '정상' },
-  delayed: { tone: 'warning', label: '지연' },
+  delayed: { tone: 'caution', label: '지연' },
   down: { tone: 'error', label: '장애' },
   unknown: { tone: 'neutral', label: '값 없음' },
 }
@@ -21,7 +21,7 @@ export const ALARM: Record<AlarmState, { tone: StatusTone; label: string }> = {
 export const DEPLOYMENT: Record<DeploymentStatus, { tone: StatusTone; label: string }> = {
   synced: { tone: 'success', label: '동기화됨' },
   applied: { tone: 'success', label: '적용됨' },
-  out_of_sync: { tone: 'warning', label: '동기화 필요' },
+  out_of_sync: { tone: 'caution', label: '동기화 필요' },
   unknown: { tone: 'neutral', label: '값 없음' },
 }
 

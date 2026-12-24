@@ -94,7 +94,7 @@
 }
 
 .warningText {
-  color: var(--color-warning);
+  color: var(--color-caution);
   font-weight: 700;
 }
 
@@ -122,7 +122,7 @@
   height: 28px;
   border-radius: 50%;
   color: var(--color-white);
-  background: var(--color-warning);
+  background: var(--color-caution);
   font-size: 15px;
   font-weight: 700;
 }
@@ -202,11 +202,16 @@
 }
 
 .metric:is([data-status='delayed'], [data-status='down']) :is(.metricValue, .metricNote, .sparkline) {
-  color: var(--color-warning);
+  color: var(--color-caution);
 }
 
 .metric[data-status='down'] :is(.metricValue, .metricNote, .sparkline) {
   color: var(--color-error);
+}
+
+/* 가용성은 높을수록 좋은 값이라 초록으로 표시. 목표 미달은 설명 글자로 알림 */
+.metric[data-key='availability']:not([data-status='unknown']) :is(.metricValue, .sparkline) {
+  color: var(--color-success);
 }
 
 /* 서비스 연결 상태 */
@@ -258,7 +263,7 @@
 }
 
 .connection[data-status='delayed'] {
-  color: var(--color-warning);
+  color: var(--color-orange);
 }
 
 .connection[data-status='delayed'] > path {
@@ -316,7 +321,7 @@
 .node[data-status='delayed'] {
   border-color: var(--color-peach);
   background: var(--color-warm-bg);
-  color: var(--color-warning);
+  color: var(--color-caution);
 }
 
 .node[data-status='down'] {
@@ -345,7 +350,7 @@
 }
 
 .node[data-status='delayed'] .nodeDot {
-  background: var(--color-warning);
+  background: var(--color-orange);
 }
 
 .node[data-status='down'] .nodeDot {
@@ -579,8 +584,8 @@
   font-size: 12px;
 }
 
-.deploymentState strong[data-tone='warning'] {
-  color: var(--color-warning);
+.deploymentState strong[data-tone='caution'] {
+  color: var(--color-caution);
 }
 
 .deploymentState strong[data-tone='neutral'] {

@@ -25,12 +25,15 @@ export function KeyMetrics({ metrics }: { metrics: KeyMetric[] }) {
   return (
     <ul className={styles.metricGrid} aria-label="핵심 지표">
       {metrics.map((metric) => (
-        <li key={metric.key} className={styles.metric} data-status={metric.status}>
+        <li key={metric.key} className={styles.metric} data-key={metric.key} data-status={metric.status}>
           <span className={styles.metricLabel}>{metric.label}</span>
           <strong className={styles.metricValue}>
             {metric.value === null ? NO_VALUE : `${formatNumber(metric.value)}${metric.unit}`}
           </strong>
-          <span className={styles.metricNote}>{metric.note}</span>
+          <span className={styles.metricNote}>
+            {metric.note}
+            {metric.key === 'availability' && metric.status === 'delayed' && ' 미달'}
+          </span>
           <svg className={styles.sparkline} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
             <polyline points={toSparklinePoints(metric.series)} />
           </svg>

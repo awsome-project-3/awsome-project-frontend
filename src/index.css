@@ -18,6 +18,8 @@
   --color-info: #2f6fb0;
   --color-success: #18794e;
   --color-warning: #c2410c;
+  /* 지연처럼 장애(빨강)와 구분해야 하는 주의 상태의 글자. 점과 선은 --color-orange */
+  --color-caution: #96600a;
   --color-error: #d14343;
 
   font-family: 'Noto Sans KR', system-ui, 'Malgun Gothic', sans-serif;
