@@ -98,6 +98,8 @@ export function ExamResultPage() {
 
 function ResultItem({ question }: { question: ResultQuestion }) {
   const unanswered = question.selected_option_ids.length === 0
+  // 복수 정답 문항에서 일부만 골랐을 때 빠뜨린 정답을 빨간색으로 구분. 미응답은 정답만 표시
+  const isMultiAnswer = question.options.filter((o) => o.is_correct).length > 1
   // 해설은 선택지 단위. 해설이 있는 선택지만 모아 보여 줌
   const explained = question.options.filter((o) => o.explanation)
   return (
@@ -114,17 +116,18 @@ function ResultItem({ question }: { question: ResultQuestion }) {
       <ul className={styles.resultOptions}>
         {question.options.map((o) => {
           const mine = question.selected_option_ids.includes(o.option_id)
+          const missed = isMultiAnswer && !unanswered && o.is_correct && !mine
           return (
             <li
               key={o.option_id}
-              className={`${styles.option} ${o.is_correct ? styles.optionCorrect : ''} ${
-                mine && !o.is_correct ? styles.optionWrong : ''
+              className={`${styles.option} ${o.is_correct && !missed ? styles.optionCorrect : ''} ${
+                missed || (mine && !o.is_correct) ? styles.optionWrong : ''
               }`}
             >
               <span className={styles.optionLabel}>{o.label}</span>
               <span>{o.body}</span>
               <span className={styles.optionMarks}>
-                {o.is_correct && '정답'}
+                {o.is_correct && (missed ? '고르지 않은 정답' : '정답')}
                 {mine && ' · 내 답'}
               </span>
             </li>
